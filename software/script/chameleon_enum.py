@@ -117,6 +117,8 @@ class Command(enum.IntEnum):
     MF1_ENC_NESTED_ACQUIRE = 2014
     MF1_CHECK_KEYS_ON_BLOCK = 2015
     MF1_READ_SECTOR = 2047  # ported from cuu (cuu id 2027 collided with HF14B_4_READER_APDU; renumbered per COMMAND_ID_REGISTRY)
+    MF1_INSPECT = 2040      # ported from cuu (free in nieldk; keeps cuu id)
+    MF1_MAGIC_PROBE = 2050  # ported from cuu (cuu id 2032 collided with HF14B_4_EMRTD_SM; renumbered)
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020

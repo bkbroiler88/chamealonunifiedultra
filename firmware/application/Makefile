@@ -619,6 +619,7 @@ ifeq ($(strip $(ENABLE_HF14B_SCAN)),1)
     $(PROJ_DIR)/rfid/reader/hf/nfc_14b_emrtd_pace.c \
     $(PROJ_DIR)/rfid/reader/hf/nfc_14b_emrtd_sm.c \
     $(PROJ_DIR)/rfid/reader/hf/st25tb_reader.c \
+    $(PROJ_DIR)/rfid/reader/hf/mf1_magic.c \
     $(PROJ_DIR)/rfid/reader/hf/cts_reader.c
 endif
 # ST25TB emulation shares only the ISO15693 CRC (now inlined), not the 14B

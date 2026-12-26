@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-26T17:30:17Z",
+    "generated": "2026-12-26T18:02:53Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 263,
+      "nieldk": 265,
       "cuu": 198,
       "registry_total": 301
     }
@@ -911,6 +911,15 @@
       "notes": ""
     },
     {
+      "symbol": "DATA_CMD_MF1_INSPECT",
+      "id": 2040,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
       "symbol": "DATA_CMD_MF1_READ_SECTOR",
       "id": 2047,
       "range": "hf_reader",
@@ -919,6 +928,16 @@
       "profile": "mf1_autopwn",
       "notes": "",
       "renumbered_from": 2027
+    },
+    {
+      "symbol": "DATA_CMD_MF1_MAGIC_PROBE",
+      "id": 2050,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2032
     },
     {
       "symbol": "DATA_CMD_HF14A_SET_FIELD_ON",
@@ -2519,16 +2538,6 @@
       "notes": ""
     },
     {
-      "symbol": "DATA_CMD_MF1_MAGIC_PROBE",
-      "id": 2050,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": "",
-      "renumbered_from": 2032
-    },
-    {
       "symbol": "DATA_CMD_MF1_UID_SET",
       "id": 2033,
       "range": "hf_reader",
@@ -2585,15 +2594,6 @@
     {
       "symbol": "DATA_CMD_MF1_MAINTENANCE",
       "id": 2039,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_MF1_INSPECT",
-      "id": 2040,
       "range": "hf_reader",
       "origin": "cuu",
       "status": "planned",

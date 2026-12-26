@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-26T17:30:17Z`
+- Generated: `2026-12-26T18:02:53Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **263** · cuu commands: **198** · registry entries: **301**
+- nieldk commands: **265** · cuu commands: **198** · registry entries: **301**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -174,7 +174,7 @@ renumbered (table below).
 | 2037 | `DATA_CMD_HF15_SNIFF_LIVE` | cuu | planned | hf15 |  |
 | 2038 | `DATA_CMD_MF1_BLOCK0_SET` | cuu | planned | mf1_autopwn |  |
 | 2039 | `DATA_CMD_MF1_MAINTENANCE` | cuu | planned | mf1_autopwn |  |
-| 2040 | `DATA_CMD_MF1_INSPECT` | cuu | planned | mf1_autopwn |  |
+| 2040 | `DATA_CMD_MF1_INSPECT` | cuu | ported | mf1_autopwn |  |
 | 2041 | `DATA_CMD_MF1_UID_SPECIAL` | cuu | planned | mf1_autopwn |  |
 | 2042 | `DATA_CMD_MF1_BATCH` | cuu | planned | mf1_autopwn |  |
 | 2044 | `DATA_CMD_MF1_COLLECT_CANCELLABLE` | cuu | planned | mf1_autopwn |  |
@@ -183,7 +183,7 @@ renumbered (table below).
 | 2047 | `DATA_CMD_MF1_READ_SECTOR` | cuu | ported | mf1_autopwn |  (was cuu 2027) |
 | 2048 | `DATA_CMD_MF1_DARKSIDE_STEP` | cuu | planned | mf1_autopwn |  (was cuu 2029) |
 | 2049 | `DATA_CMD_NFCA_WRITE_USER_UNIT` | cuu | planned | mf1_autopwn |  (was cuu 2030) |
-| 2050 | `DATA_CMD_MF1_MAGIC_PROBE` | cuu | planned | mf1_autopwn |  (was cuu 2032) |
+| 2050 | `DATA_CMD_MF1_MAGIC_PROBE` | cuu | ported | mf1_autopwn |  (was cuu 2032) |
 | 2100 | `DATA_CMD_HF14A_SET_FIELD_ON` | trunk | active | base |  |
 | 2101 | `DATA_CMD_HF14A_SET_FIELD_OFF` | trunk | active | base |  |
 | 2200 | `DATA_CMD_HF14A_GET_CONFIG` | trunk | active | base |  |

@@ -150,12 +150,15 @@
 #define DATA_CMD_ST25TB_TEAROFF                   (2310)  /* counter tear-off attack (cuu st25tb_tearoff.c) */
 #define DATA_CMD_ST25TB_WRITE_BLOCK              (2311)  /* write one block (cuu) */
 
-// --- cuu MF1 AutoPwn (renumbered into free nieldk space; see registry) ---
-// Implemented natively on nieldk's existing Crypto1 reader primitives rather
-// than importing cuu's unified cmd_processor_nfca mux. cuu IDs collided with
-// nieldk's HF14B/eMRTD block (2023-2042), so they are renumbered to 2045-2050.
-// Only READ_SECTOR is wired so far (pipeline proof); the rest are reserved.
+// --- cuu MF1 AutoPwn (folded into free/renumbered nieldk ids; see registry) ---
+// None of these route through cuu's unified cmd_processor_nfca mux. READ_SECTOR
+// is reimplemented natively on nieldk's Crypto1 primitives; INSPECT/MAGIC_PROBE
+// reuse cuu's self-contained rfid/reader/hf/mf1_magic.c via thin handlers. cuu
+// ids that collided with nieldk's HF14B/eMRTD block (2023-2042) are renumbered
+// (see COMMAND_ID_REGISTRY); MF1_INSPECT 2040 was free in nieldk so keeps its id.
 #define DATA_CMD_MF1_READ_SECTOR                 (2047)  /* auth+read a whole MIFARE Classic sector (cuu 2027) */
+#define DATA_CMD_MF1_INSPECT                      (2040)  /* magic/PRNG/key-credential inspection (cuu 2040, free here) */
+#define DATA_CMD_MF1_MAGIC_PROBE                  (2050)  /* gen1a/gen2 magic backdoor probe (cuu 2032 -> 2050) */
 
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)

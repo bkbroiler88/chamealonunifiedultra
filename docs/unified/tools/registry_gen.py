@@ -69,6 +69,8 @@ RENUMBER = {
 PORTED_FROM_CUU = {
     "ST25TB_INFO","ST25TB_READ_BLOCK","ST25TB_DUMP","ST25TB_TEAROFF","ST25TB_WRITE_BLOCK",
     "MF1_READ_SECTOR",   # implemented natively at the renumbered id 2047
+    "MF1_INSPECT",       # cuu mf1_magic.c module, cuu id 2040 (free here)
+    "MF1_MAGIC_PROBE",   # cuu mf1_magic.c module, renumbered 2032 -> 2050
 }
 
 # cuu commands NOT ported: a nieldk-canonical equivalent already exists.

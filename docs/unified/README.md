@@ -98,7 +98,7 @@ link time.
 | ST25TB reconciled (IDs reserved, provenance, port plan) | **done** — see [`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md) |
 | HF15 / ISO15693 port plan | **done** (planned) — see [`HF15_PORT_PLAN.md`](HF15_PORT_PLAN.md) |
 | nRF toolchain + clean trunk compile | **done** — builds clean in WSL |
-| first compiled feature port (`MF1_READ_SECTOR`) | **done** — pipeline proven, +160 B flash / 0 RAM |
+| MF1 AutoPwn native ports | **in progress** — READ_SECTOR + INSPECT + MAGIC_PROBE landed (+3.5 KB flash / 0 RAM) |
 
 ### Phase 0 — toolchain (resolved) + trunk build
 
@@ -135,6 +135,14 @@ client (`chameleon_enum.py` `Command.MF1_READ_SECTOR = 2047`, resolves and
 round-trips under `@enum.unique`). Clean compile, **+160 B flash, 0 RAM** vs the
 trunk baseline. Payload `type(1) sector(1) key[6]` → the sector's blocks (4 blocks
 for sectors 0-31, 16 for 4K sectors 32-39); partial return on a mid-sector failure.
+
+`MF1_INSPECT` (2040, cuu id kept — free in nieldk) and `MF1_MAGIC_PROBE` (2050,
+renumbered from cuu 2032) followed, this time by **reusing cuu's self-contained
+`rfid/reader/hf/mf1_magic.c`** (gen1a/gen2/signature probing) via two thin handlers
+— again bypassing cuu's `cmd_processor_nfca` mux. The module compiled clean against
+nieldk's RC522 primitives unchanged (+3.4 KB flash, 0 RAM). So the merge has two
+native-port modes, both avoiding cuu's restructured mux: **reimplement-on-primitives**
+(small commands) and **reuse-a-focused-cuu-module** (self-contained ones).
 
 Takeaway for the merge: because cuu restructured subsystems, most cuu commands are
 best **re-implemented natively** on nieldk's primitives at the registry's canonical

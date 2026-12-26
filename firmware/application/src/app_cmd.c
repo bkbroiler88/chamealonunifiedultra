@@ -41,6 +41,7 @@
 #include "lf_hitag2_data.h"
 #include "protocols/fdxb.h"
 #include "rc522.h"
+#include "mf1_magic.h"
 #if CONFIG_ENABLE_HF14B_SCAN
 #include "nfcb_reader.h"
 #include "nfc_14b_4.h"
@@ -1350,6 +1351,25 @@ static data_frame_tx_t *cmd_processor_mf1_read_sector(uint16_t cmd, uint16_t sta
         }
     }
     return data_frame_make(cmd, STATUS_HF_TAG_OK, block_count * 16, out);
+}
+
+// Ported from SecLabz/ChameleonUnleashed via its self-contained mf1_magic.c
+// module (NOT cuu's cmd_processor_nfca mux). MF1_INSPECT (cuu id 2040, free in
+// nieldk) and MF1_MAGIC_PROBE (cuu 2032 -> renumbered 2050) probe a physical
+// card's magic/gen type, PRNG and key credentials. Request/response wire format
+// is defined in mf1_magic.h; replies stay well under the buffer below.
+static data_frame_tx_t *cmd_processor_mf1_inspect(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[128];
+    uint16_t output_length = 0;
+    status = mf1_classic_inspect(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+static data_frame_tx_t *cmd_processor_mf1_magic_probe(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[128];
+    uint16_t output_length = 0;
+    status = mf1_magic_probe(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
 }
 
 static data_frame_tx_t *cmd_processor_mf1_write_one_block(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
@@ -5783,6 +5803,8 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_MF1_AUTH_ONE_KEY_BLOCK,       before_hf_reader_run,        cmd_processor_mf1_auth_one_key_block,        after_hf_reader_run    },
     {    DATA_CMD_MF1_READ_ONE_BLOCK,           before_hf_reader_run,        cmd_processor_mf1_read_one_block,            after_hf_reader_run    },
     {    DATA_CMD_MF1_READ_SECTOR,              before_hf_reader_run,        cmd_processor_mf1_read_sector,               after_hf_reader_run    },
+    {    DATA_CMD_MF1_INSPECT,                  before_hf_reader_run,        cmd_processor_mf1_inspect,                   after_hf_reader_run    },
+    {    DATA_CMD_MF1_MAGIC_PROBE,              before_hf_reader_run,        cmd_processor_mf1_magic_probe,               after_hf_reader_run    },
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_READ,                 before_hf_reader_run,        cmd_processor_mf0_ulc_read,                  after_hf_reader_run    },
