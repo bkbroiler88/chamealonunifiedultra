@@ -1,0 +1,2859 @@
+{
+  "meta": {
+    "generated": "2026-12-26T16:55:39Z",
+    "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
+    "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
+    "counts": {
+      "nieldk": 262,
+      "cuu": 198,
+      "registry_total": 301
+    }
+  },
+  "profiles": {
+    "base": "Shared trunk (RRG) + nieldk core. Always built.",
+    "hf15": "ISO15693 / NFC-V (cuu): inventory, block r/w, dump, security, SLIX, raw, images, live sniff. Makefile: ENABLE_HF15.",
+    "st25tb_full": "ST25TB block read/write + tear-off attack (cuu). Extends nieldk's existing read-only ST25TB_SCAN. Makefile: ENABLE_ST25TB_BLOCK, ST25TB_TEAROFF.",
+    "mf1_autopwn": "cuu's deep MIFARE Classic autopwn (darkside-step, magic-probe, collect/capture, read-sector, batch, inspect) + Type2. Makefile: ENABLE_MF1_AUTOPWN.",
+    "nfc_sniff": "Live HF14A/HF15 sniffing (cuu). Makefile: ENABLE_HF_SNIFF_LIVE.",
+    "desfire_cuu": "cuu's DESFire reader + image API (distinct from nieldk's 6012/6013 reader path). Evaluate overlap before enabling.",
+    "lf_interactive": "cuu's interactive LF/T55xx combined command. nieldk already has LF_T55XX_WRITE/READ 3016/3017.",
+    "slot_ext": "cuu slot snapshot. Makefile: ENABLE_SLOT_SNAPSHOT.",
+    "web": "cuu WEB_API/WEB_EVENT host bridge + Rust CLI + web app. DEFERRED (orthogonal to firmware capability).",
+    "attack_radio": "nieldk ESB/Logitech + Zigbee/802.15.4 standalone attacks (existing STANDALONE_* flags).",
+    "emrtd": "nieldk eMRTD BAC/PACE/SM (existing; HF14B_4_EMRTD_*)."
+  },
+  "build_presets": {
+    "hf-depth": [
+      "base",
+      "hf15",
+      "st25tb_full",
+      "nfc_sniff",
+      "mf1_autopwn"
+    ],
+    "attack": [
+      "base",
+      "attack_radio",
+      "mf1_autopwn"
+    ],
+    "everything-that-fits": [
+      "base",
+      "hf15",
+      "st25tb_full",
+      "nfc_sniff",
+      "mf1_autopwn",
+      "emrtd"
+    ],
+    "_note": "Presets are first-draft. Final membership is gated by the nRF52840 flash ceiling and MUST be validated at compile/link time (Phase 0)."
+  },
+  "commands": [
+    {
+      "symbol": "DATA_CMD_GET_APP_VERSION",
+      "id": 1000,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_CHANGE_DEVICE_MODE",
+      "id": 1001,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DEVICE_MODE",
+      "id": 1002,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_ACTIVE_SLOT",
+      "id": 1003,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_SLOT_TAG_TYPE",
+      "id": 1004,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_SLOT_DATA_DEFAULT",
+      "id": 1005,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_SLOT_ENABLE",
+      "id": 1006,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_SLOT_TAG_NICK",
+      "id": 1007,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_SLOT_TAG_NICK",
+      "id": 1008,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SLOT_DATA_CONFIG_SAVE",
+      "id": 1009,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ENTER_BOOTLOADER",
+      "id": 1010,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DEVICE_CHIP_ID",
+      "id": 1011,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DEVICE_ADDRESS",
+      "id": 1012,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SAVE_SETTINGS",
+      "id": 1013,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_RESET_SETTINGS",
+      "id": 1014,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_ANIMATION_MODE",
+      "id": 1015,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_ANIMATION_MODE",
+      "id": 1016,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_GIT_VERSION",
+      "id": 1017,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_ACTIVE_SLOT",
+      "id": 1018,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_SLOT_INFO",
+      "id": 1019,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_WIPE_FDS",
+      "id": 1020,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DELETE_SLOT_TAG_NICK",
+      "id": 1021,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_ENABLED_SLOTS",
+      "id": 1023,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DELETE_SLOT_SENSE_TYPE",
+      "id": 1024,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_BATTERY_INFO",
+      "id": 1025,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_BUTTON_PRESS_CONFIG",
+      "id": 1026,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_BUTTON_PRESS_CONFIG",
+      "id": 1027,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_LONG_BUTTON_PRESS_CONFIG",
+      "id": 1028,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_LONG_BUTTON_PRESS_CONFIG",
+      "id": 1029,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_BLE_PAIRING_KEY",
+      "id": 1030,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_BLE_PAIRING_KEY",
+      "id": 1031,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DELETE_ALL_BLE_BONDS",
+      "id": 1032,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DEVICE_MODEL",
+      "id": 1033,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DEVICE_SETTINGS",
+      "id": 1034,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DEVICE_CAPABILITIES",
+      "id": 1035,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_BLE_PAIRING_ENABLE",
+      "id": 1036,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_BLE_PAIRING_ENABLE",
+      "id": 1037,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_ALL_SLOT_NICKS",
+      "id": 1038,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_SLEEP_TIMEOUT",
+      "id": 1039,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_SLEEP_TIMEOUT",
+      "id": 1040,
+      "range": "device",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_BATTERY_INFO_EX",
+      "id": 1043,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DFU_APP_VERSION",
+      "id": 1046,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOG_GET_STATUS",
+      "id": 1047,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOG_SET_LEVEL",
+      "id": 1048,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOG_READ",
+      "id": 1049,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOG_CLEAR",
+      "id": 1050,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_BL_STAGE_BEGIN",
+      "id": 1051,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_BL_STAGE_DATA",
+      "id": 1052,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_BL_STAGE_COMMIT",
+      "id": 1053,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_DFU_SETTINGS_VERSION",
+      "id": 1054,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_DFU_SETTINGS_VERSION",
+      "id": 1055,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_BL_STAGE_COMMIT_RAW",
+      "id": 1056,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_BL_INFO",
+      "id": 1057,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_FDS_LIST",
+      "id": 1058,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_FDS_READ",
+      "id": 1059,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_U2F_SET_ATTESTATION",
+      "id": 1060,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_BOOTLOADER_VERSION",
+      "id": 1061,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_FREE_MEMORY",
+      "id": 1062,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_BLE_NAME",
+      "id": 1063,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_LF_XTAL_TRIM",
+      "id": 1064,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_LF_XTAL_TRIM",
+      "id": 1065,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_BLE_BENCH",
+      "id": 1066,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ENTER_FLASHER",
+      "id": 1067,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SET_BLE_NAME",
+      "id": 1068,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_RESET_DEVICE",
+      "id": 1069,
+      "range": "device",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SCAN",
+      "id": 2000,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_DETECT_SUPPORT",
+      "id": 2001,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_DETECT_PRNG",
+      "id": 2002,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_STATIC_NESTED_ACQUIRE",
+      "id": 2003,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_DARKSIDE_ACQUIRE",
+      "id": 2004,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_DETECT_NT_DIST",
+      "id": 2005,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_NESTED_ACQUIRE",
+      "id": 2006,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_AUTH_ONE_KEY_BLOCK",
+      "id": 2007,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_READ_ONE_BLOCK",
+      "id": 2008,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_WRITE_ONE_BLOCK",
+      "id": 2009,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_RAW",
+      "id": 2010,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_MANIPULATE_VALUE_BLOCK",
+      "id": 2011,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_CHECK_KEYS_OF_SECTORS",
+      "id": 2012,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_HARDNESTED_ACQUIRE",
+      "id": 2013,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_ENC_NESTED_ACQUIRE",
+      "id": 2014,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_CHECK_KEYS_ON_BLOCK",
+      "id": 2015,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SCAN_KEEP",
+      "id": 2016,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_AUTH_TRACE",
+      "id": 2017,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_ULC_AUTH",
+      "id": 2018,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_ULC_READ",
+      "id": 2019,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SNIFF",
+      "id": 2020,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_ULC_WRITE",
+      "id": 2021,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_ULC_SET_KEY",
+      "id": 2022,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_PASSIVE_RECV",
+      "id": 2023,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14B_SCAN",
+      "id": 2024,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_SCAN",
+      "id": 2025,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14B_CTS_DUMP",
+      "id": 2026,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14B_4_READER_APDU",
+      "id": 2027,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14B_4_EMRTD_BAC",
+      "id": 2029,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14B_4_EMRTD_PACE",
+      "id": 2030,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14B_4_EMRTD_SM",
+      "id": 2032,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SET_FIELD_ON",
+      "id": 2100,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SET_FIELD_OFF",
+      "id": 2101,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_GET_CONFIG",
+      "id": 2200,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SET_CONFIG",
+      "id": 2201,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_INFO",
+      "id": 2305,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "st25tb_full",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_READ_BLOCK",
+      "id": 2306,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "st25tb_full",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_DUMP",
+      "id": 2307,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "st25tb_full",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_TEAROFF",
+      "id": 2310,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "st25tb_full",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_WRITE_BLOCK",
+      "id": 2311,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "st25tb_full",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_EM410X_SCAN",
+      "id": 3000,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_EM410X_WRITE_TO_T55XX",
+      "id": 3001,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HIDPROX_SCAN",
+      "id": 3002,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HIDPROX_WRITE_TO_T55XX",
+      "id": 3003,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_VIKING_SCAN",
+      "id": 3004,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_VIKING_WRITE_TO_T55XX",
+      "id": 3005,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_EM410X_ELECTRA_WRITE_TO_T55XX",
+      "id": 3006,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GENERIC_READ",
+      "id": 3007,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_CORR_GENERIC_READ",
+      "id": 3008,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ADC_GENERIC_READ",
+      "id": 3009,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IOPROX_SCAN",
+      "id": 3010,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IOPROX_WRITE_TO_T55XX",
+      "id": 3011,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IOPROX_DECODE_RAW",
+      "id": 3012,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IOPROX_COMPOSE_ID",
+      "id": 3013,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PAC_SCAN",
+      "id": 3014,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PAC_WRITE_TO_T55XX",
+      "id": 3015,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_T55XX_WRITE",
+      "id": 3016,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_T55XX_READ",
+      "id": 3017,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IDTECK_WRITE_TO_T55XX",
+      "id": 3018,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_JABLOTRON_SCAN",
+      "id": 3019,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_JABLOTRON_WRITE_TO_T55XX",
+      "id": 3020,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PYRAMID_SCAN",
+      "id": 3021,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PARADOX_SCAN",
+      "id": 3022,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PARADOX_WRITE_TO_T55XX",
+      "id": 3023,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_FDXB_SCAN",
+      "id": 3024,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_FDXB_WRITE_TO_T55XX",
+      "id": 3025,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_INDALA_SCAN",
+      "id": 3026,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_INDALA_WRITE_TO_T55XX",
+      "id": 3027,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_EM4X05_SCAN",
+      "id": 3030,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_SNIFF",
+      "id": 3031,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_EM4X05_READSNIFF",
+      "id": 3032,
+      "range": "lf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_SEARCH",
+      "id": 3033,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_HITAG2_READ",
+      "id": 3034,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOGIC_ARM",
+      "id": 3037,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOGIC_READ",
+      "id": 3038,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOGIC_STOP",
+      "id": 3039,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LOGIC_SPI_READ",
+      "id": 3040,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_XTAL_START",
+      "id": 3042,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_XTAL_READ",
+      "id": 3043,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_XTAL_STOP",
+      "id": 3044,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_HITAG2_CRYPTO_READ",
+      "id": 3045,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_HITAG2_RAW_CAPTURE",
+      "id": 3046,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_HITAG2_CRACK",
+      "id": 3047,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_HITAG2_GEN_NONCES",
+      "id": 3048,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_IA_TRACE_READ",
+      "id": 3180,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_IA_TRACE_CLEAR",
+      "id": 3181,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_IA_ENV_ARM",
+      "id": 3182,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_IA_ENV_READ",
+      "id": 3183,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_IA_TUNING",
+      "id": 3184,
+      "range": "lf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_WRITE_EMU_BLOCK_DATA",
+      "id": 4000,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SET_ANTI_COLL_DATA",
+      "id": 4001,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_SET_DETECTION_ENABLE",
+      "id": 4004,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_DETECTION_COUNT",
+      "id": 4005,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_DETECTION_LOG",
+      "id": 4006,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_DETECTION_ENABLE",
+      "id": 4007,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_READ_EMU_BLOCK_DATA",
+      "id": 4008,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_EMULATOR_CONFIG",
+      "id": 4009,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_GEN1A_MODE",
+      "id": 4010,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_SET_GEN1A_MODE",
+      "id": 4011,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_GEN2_MODE",
+      "id": 4012,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_SET_GEN2_MODE",
+      "id": 4013,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_BLOCK_ANTI_COLL_MODE",
+      "id": 4014,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_SET_BLOCK_ANTI_COLL_MODE",
+      "id": 4015,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_WRITE_MODE",
+      "id": 4016,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_SET_WRITE_MODE",
+      "id": 4017,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_GET_ANTI_COLL_DATA",
+      "id": 4018,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_UID_MAGIC_MODE",
+      "id": 4019,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_SET_UID_MAGIC_MODE",
+      "id": 4020,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_READ_EMU_PAGE_DATA",
+      "id": 4021,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_WRITE_EMU_PAGE_DATA",
+      "id": 4022,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_VERSION_DATA",
+      "id": 4023,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_SET_VERSION_DATA",
+      "id": 4024,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_SIGNATURE_DATA",
+      "id": 4025,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_SET_SIGNATURE_DATA",
+      "id": 4026,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_COUNTER_DATA",
+      "id": 4027,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_SET_COUNTER_DATA",
+      "id": 4028,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_RESET_AUTH_CNT",
+      "id": 4029,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_PAGE_COUNT",
+      "id": 4030,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_WRITE_MODE",
+      "id": 4031,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_SET_WRITE_MODE",
+      "id": 4032,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_SET_DETECTION_ENABLE",
+      "id": 4033,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_DETECTION_COUNT",
+      "id": 4034,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_DETECTION_LOG",
+      "id": 4035,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_DETECTION_ENABLE",
+      "id": 4036,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF0_NTAG_GET_EMULATOR_CONFIG",
+      "id": 4037,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_SET_FIELD_OFF_DO_RESET",
+      "id": 4038,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_FIELD_OFF_DO_RESET",
+      "id": 4039,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_GET_PRNG_TYPE",
+      "id": 4040,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_SET_PRNG_TYPE",
+      "id": 4041,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SEOS_READ_EMU_DATA",
+      "id": 4042,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SEOS_WRITE_EMU_DATA",
+      "id": 4043,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SEOS_WRITE_EMU_KEYS",
+      "id": 4044,
+      "range": "hf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TA_WRITE_NDEF",
+      "id": 4047,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TA_SET_CONFIG",
+      "id": 4048,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MFPLUS_GET_INFO",
+      "id": 4049,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MFPLUS_WRITE_PERSO",
+      "id": 4050,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_MAGIC_AUTH",
+      "id": 4051,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MFPLUS_COMMIT_PERSO",
+      "id": 4052,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_SET_EMU_DATA",
+      "id": 4053,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_GET_EMU_DATA",
+      "id": 4054,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TA_GET_INFO",
+      "id": 4055,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TA_READ_NDEF",
+      "id": 4056,
+      "range": "hf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_EM410X_SET_EMU_ID",
+      "id": 5000,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_EM410X_GET_EMU_ID",
+      "id": 5001,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HIDPROX_SET_EMU_ID",
+      "id": 5002,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HIDPROX_GET_EMU_ID",
+      "id": 5003,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_VIKING_SET_EMU_ID",
+      "id": 5004,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_VIKING_GET_EMU_ID",
+      "id": 5005,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PAC_SET_EMU_ID",
+      "id": 5006,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PAC_GET_EMU_ID",
+      "id": 5007,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IOPROX_SET_EMU_ID",
+      "id": 5008,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IOPROX_GET_EMU_ID",
+      "id": 5009,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_JABLOTRON_SET_EMU_ID",
+      "id": 5010,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_JABLOTRON_GET_EMU_ID",
+      "id": 5011,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IDTECK_SET_EMU_ID",
+      "id": 5012,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_IDTECK_GET_EMU_ID",
+      "id": 5013,
+      "range": "lf_emulator",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PARADOX_SET_EMU_ID",
+      "id": 5014,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_PARADOX_GET_EMU_ID",
+      "id": 5015,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_INDALA_SET_EMU_ID",
+      "id": 5016,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_INDALA_GET_EMU_ID",
+      "id": 5017,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HITAG2_SET_EMU_ID",
+      "id": 5018,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HITAG2_GET_EMU_ID",
+      "id": 5019,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HITAG2_GET_NONCES",
+      "id": 5020,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HITAG2_CLEAR_NONCES",
+      "id": 5021,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_FDXB_SET_EMU_ID",
+      "id": 5022,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_FDXB_GET_EMU_ID",
+      "id": 5023,
+      "range": "lf_emulator",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_APDU_RECV",
+      "id": 6000,
+      "range": "iso14443_4",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_APDU_SEND",
+      "id": 6001,
+      "range": "iso14443_4",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_SET_ANTI_COLL",
+      "id": 6002,
+      "range": "iso14443_4",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_STATIC_RESP",
+      "id": 6003,
+      "range": "iso14443_4",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_READER_APDU",
+      "id": 6004,
+      "range": "iso14443_4",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_EMV_SCAN",
+      "id": 6005,
+      "range": "iso14443_4",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_SET_CREDENTIAL",
+      "id": 6006,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_GET_CREDENTIAL",
+      "id": 6007,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_GET_INFO",
+      "id": 6008,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_FACTORY_BLANK",
+      "id": 6009,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_GET_STATS",
+      "id": 6011,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_READER_AUTH_ISO7816",
+      "id": 6012,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_READER_GET_VERSION",
+      "id": 6013,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_STATIC_RESP_INFO",
+      "id": 6014,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_4_STATIC_RESP_DUMP",
+      "id": 6015,
+      "range": "iso14443_4",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_GET_MODE",
+      "id": 7000,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_SET_MODE",
+      "id": 7001,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_GET_CONFIG",
+      "id": 7002,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_SET_CONFIG",
+      "id": 7003,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_GET_RESULT",
+      "id": 7004,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_CLEAR_RESULT",
+      "id": 7005,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_TRIGGER",
+      "id": 7006,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_GET_SIZES",
+      "id": 7007,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_RELAY_DIAG",
+      "id": 7008,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_DISARM",
+      "id": 7009,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_CANARY_EVENT",
+      "id": 7010,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_GET_AVAILABLE",
+      "id": 7011,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_GET_RESULT_FOR",
+      "id": 7012,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_CLEAR_RESULT_FOR",
+      "id": 7013,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_GET_STATUS",
+      "id": 7014,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_STANDALONE_ESB_INJECT_LOAD",
+      "id": 7015,
+      "range": "standalone",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_GET_LONG_PRESS_THRESHOLD",
+      "id": 1041,
+      "range": "device",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "base",
+      "notes": "RRG original 1041; nieldk leaves 1041 RESERVED (not implemented). cuu kept it. Not a port target."
+    },
+    {
+      "symbol": "DATA_CMD_SET_LONG_PRESS_THRESHOLD",
+      "id": 1042,
+      "range": "device",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "base",
+      "notes": "RRG original 1042; nieldk leaves 1042 RESERVED. cuu kept it. Not a port target."
+    },
+    {
+      "symbol": "DATA_CMD_SLOT_SNAPSHOT",
+      "id": 1070,
+      "range": "device",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "slot_ext",
+      "notes": "",
+      "renumbered_from": 1043
+    },
+    {
+      "symbol": "DATA_CMD_WEB_API",
+      "id": 1090,
+      "range": "device",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "web",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_WEB_EVENT",
+      "id": 1091,
+      "range": "device",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "web",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_COLLECT_OBSERVATIONS",
+      "id": 2045,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2023
+    },
+    {
+      "symbol": "DATA_CMD_MF1_CAPTURE_SESSION",
+      "id": 2046,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2026
+    },
+    {
+      "symbol": "DATA_CMD_MF1_READ_SECTOR",
+      "id": 2047,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2027
+    },
+    {
+      "symbol": "DATA_CMD_TYPE2_READ",
+      "id": 2028,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_DARKSIDE_STEP",
+      "id": 2048,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2029
+    },
+    {
+      "symbol": "DATA_CMD_NFCA_WRITE_USER_UNIT",
+      "id": 2049,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2030
+    },
+    {
+      "symbol": "DATA_CMD_TYPE2_AUTH_READ",
+      "id": 2031,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_MAGIC_PROBE",
+      "id": 2050,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2032
+    },
+    {
+      "symbol": "DATA_CMD_MF1_UID_SET",
+      "id": 2033,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_TRAILER_SET",
+      "id": 2034,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_READER",
+      "id": 2035,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "desfire_cuu",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF14A_SNIFF_LIVE",
+      "id": 2036,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "nfc_sniff",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_SNIFF_LIVE",
+      "id": 2037,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_BLOCK0_SET",
+      "id": 2038,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_MAINTENANCE",
+      "id": 2039,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_INSPECT",
+      "id": 2040,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_UID_SPECIAL",
+      "id": 2041,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_BATCH",
+      "id": 2042,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_COLLECT_CANCELLABLE",
+      "id": 2044,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_INVENTORY",
+      "id": 2300,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_GET_SYSTEM_INFO",
+      "id": 2301,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_READ_BLOCK",
+      "id": 2302,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_DUMP",
+      "id": 2308,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_SECURITY",
+      "id": 2309,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SLIX_PRIVACY_SCAN",
+      "id": 2312,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_WRITE_BLOCK",
+      "id": 2313,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_RAW",
+      "id": 2314,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_LF_T55XX",
+      "id": 3049,
+      "range": "lf_reader",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "lf_interactive",
+      "notes": "",
+      "renumbered_from": 3033
+    },
+    {
+      "symbol": "DATA_CMD_HF15_GET_IMAGE",
+      "id": 4300,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_SET_IMAGE",
+      "id": 4301,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_GET_SLOT_IMAGE",
+      "id": 4310,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "superseded",
+      "profile": "base",
+      "notes": "see ST25TB_SET_SLOT_IMAGE: superseded by nieldk 4053/4054."
+    },
+    {
+      "symbol": "DATA_CMD_ST25TB_SET_SLOT_IMAGE",
+      "id": 4311,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "superseded",
+      "profile": "base",
+      "notes": "cuu 4310/4311 slot-image API; nieldk ST25TB_SET/GET_EMU_DATA 4053/4054 is the canonical emulation image -> cuu 4310/4311 NOT adopted."
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_GET_IMAGE",
+      "id": 4320,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "desfire_cuu",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_DESFIRE_SET_IMAGE",
+      "id": 4321,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "planned",
+      "profile": "desfire_cuu",
+      "notes": ""
+    }
+  ],
+  "renumbers": [
+    {
+      "symbol": "DATA_CMD_SLOT_SNAPSHOT",
+      "cuu_id": 1043,
+      "assigned_id": 1070
+    },
+    {
+      "symbol": "DATA_CMD_MF1_COLLECT_OBSERVATIONS",
+      "cuu_id": 2023,
+      "assigned_id": 2045
+    },
+    {
+      "symbol": "DATA_CMD_MF1_CAPTURE_SESSION",
+      "cuu_id": 2026,
+      "assigned_id": 2046
+    },
+    {
+      "symbol": "DATA_CMD_MF1_READ_SECTOR",
+      "cuu_id": 2027,
+      "assigned_id": 2047
+    },
+    {
+      "symbol": "DATA_CMD_MF1_DARKSIDE_STEP",
+      "cuu_id": 2029,
+      "assigned_id": 2048
+    },
+    {
+      "symbol": "DATA_CMD_NFCA_WRITE_USER_UNIT",
+      "cuu_id": 2030,
+      "assigned_id": 2049
+    },
+    {
+      "symbol": "DATA_CMD_MF1_MAGIC_PROBE",
+      "cuu_id": 2032,
+      "assigned_id": 2050
+    },
+    {
+      "symbol": "DATA_CMD_LF_T55XX",
+      "cuu_id": 3033,
+      "assigned_id": 3049
+    }
+  ],
+  "collisions_resolved": [
+    {
+      "symbol": "DATA_CMD_SLOT_SNAPSHOT",
+      "cuu_id": 1043,
+      "assigned_id": 1070,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_GET_BATTERY_INFO_EX"
+    },
+    {
+      "symbol": "DATA_CMD_MF1_COLLECT_OBSERVATIONS",
+      "cuu_id": 2023,
+      "assigned_id": 2045,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_HF14A_PASSIVE_RECV"
+    },
+    {
+      "symbol": "DATA_CMD_MF1_CAPTURE_SESSION",
+      "cuu_id": 2026,
+      "assigned_id": 2046,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_HF14B_CTS_DUMP"
+    },
+    {
+      "symbol": "DATA_CMD_MF1_READ_SECTOR",
+      "cuu_id": 2027,
+      "assigned_id": 2047,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_HF14B_4_READER_APDU"
+    },
+    {
+      "symbol": "DATA_CMD_MF1_DARKSIDE_STEP",
+      "cuu_id": 2029,
+      "assigned_id": 2048,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_HF14B_4_EMRTD_BAC"
+    },
+    {
+      "symbol": "DATA_CMD_NFCA_WRITE_USER_UNIT",
+      "cuu_id": 2030,
+      "assigned_id": 2049,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_HF14B_4_EMRTD_PACE"
+    },
+    {
+      "symbol": "DATA_CMD_MF1_MAGIC_PROBE",
+      "cuu_id": 2032,
+      "assigned_id": 2050,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_HF14B_4_EMRTD_SM"
+    },
+    {
+      "symbol": "DATA_CMD_LF_T55XX",
+      "cuu_id": 3033,
+      "assigned_id": 3049,
+      "nieldk_occupant_at_cuu_id": "DATA_CMD_LF_SEARCH"
+    }
+  ]
+}

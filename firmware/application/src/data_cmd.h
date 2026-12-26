@@ -135,6 +135,21 @@
 #define DATA_CMD_HF14B_4_EMRTD_PACE              (2030)  /* select + MSE:Set AT/General Authenticate 1-4, one firmware call; see nfc_14b_emrtd_pace.h */
 #define DATA_CMD_HF14B_4_EMRTD_SM                (2032)  /* secure messaging reads on the PACE session */
 
+// --- ST25TB block-level + tear-off (ported from SecLabz/ChameleonUnleashed "cuu") ---
+// Canonical IDs per docs/unified/COMMAND_ID_REGISTRY.{json,md}. They EXTEND
+// nieldk's read-only DATA_CMD_ST25TB_SCAN (2025) with block read/write and the
+// counter tear-off attack. cuu's own IDs (2305/2306/2307/2310/2311) fall in
+// nieldk's free 2300s space, so they are adopted unchanged (no renumber).
+// Handlers are wired in the ST25TB tear-off port step (toolchain-gated) --
+// see docs/unified/ST25TB_RECONCILIATION.md. Reserving the IDs here keeps the
+// map stable for the Python/CYD clients now; a #define with no registered
+// handler is inert (GET_DEVICE_CAPABILITIES only reports registered IDs).
+#define DATA_CMD_ST25TB_INFO                     (2305)  /* SELECT + UID + system/chip info (cuu) */
+#define DATA_CMD_ST25TB_READ_BLOCK               (2306)  /* read one block (cuu) */
+#define DATA_CMD_ST25TB_DUMP                      (2307)  /* full block dump (cuu); cf. read-only ST25TB_SCAN 2025 */
+#define DATA_CMD_ST25TB_TEAROFF                   (2310)  /* counter tear-off attack (cuu st25tb_tearoff.c) */
+#define DATA_CMD_ST25TB_WRITE_BLOCK              (2311)  /* write one block (cuu) */
+
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)
 

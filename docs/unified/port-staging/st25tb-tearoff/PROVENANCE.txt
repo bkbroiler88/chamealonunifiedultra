@@ -1,0 +1,5 @@
+cuu/main = 5e6d0e7c04fe3abc21f572cfe28451012224d602
+captured 2026-12-26T16:52:34Z for the ST25TB tear-off port (not yet adapted/compiled)
+firmware/application/src/rfid/reader/hf/st25tb_tearoff.c  (331 lines)
+firmware/application/src/rfid/reader/hf/st25tb_tearoff.h  (111 lines)
+firmware/application/src/rfid/reader/hf/st25tb_tearoff_command.c  (146 lines)

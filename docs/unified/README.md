@@ -1,0 +1,124 @@
+# chameleon-unified
+
+One ChameleonUltra firmware source tree that merges three GPL-3.0 lineages, with a
+single canonical command-ID map and selectable build profiles (the nRF52840 flash
+cannot hold the full superset live at once).
+
+- **Trunk / base:** [`nieldk/ChameleonUltra`](https://github.com/nieldk/ChameleonUltra)
+  ("Phreakbyte"), `origin`. Chosen as trunk because it carries the hardest-to-
+  replicate infrastructure: the open GDB-over-USB composite bootloader, the
+  standalone host-less framework (CMD 7000-range), ESB/Logitech + Zigbee/802.15.4
+  radio attacks, Hitag2, eMRTD, DESFire reader, MFPlus, U2F, logic analyzer.
+- **Ported in:** [`SecLabz/ChameleonUnleashed`](https://github.com/SecLabz/ChameleonUnleashed)
+  ("cuu"), remote `cuu`. Its HF stack is the point of the merge: ISO15693 / NFC-V
+  (which nieldk lacks entirely), fuller ST25TB (block r/w + **tear-off**), live
+  HF14A/HF15 sniffing, and deep MIFARE Classic autopwn.
+- **Ancestor / cherry-pick source:** [`RfidResearchGroup/ChameleonUltra`](https://github.com/RfidResearchGroup/ChameleonUltra)
+  (upstream RRG), remote `upstream`.
+
+Merge direction is **cuu → nieldk** (port cuu's modular HF stack onto nieldk's
+trunk), the direction nieldk already proved by lifting cuu's RC522-SDR Type-B
+reader.
+
+## Remotes
+
+```
+origin    https://github.com/nieldk/ChameleonUltra.git          (trunk / base)
+upstream  https://github.com/RfidResearchGroup/ChameleonUltra.git (ancestor)
+cuu       https://github.com/SecLabz/ChameleonUnleashed.git       (HF stack source)
+```
+
+Current trunk HEAD: nieldk `v2.8.1-89-g3281ef04`. cuu tracked at `cuu/main` =
+`v2.2.0` (`5e6d0e7c`). This is now a third-order GPL-3.0 fork — keep the remotes
+for cherry-picking upstream/cuu fixes and for future rebases.
+
+> **Untrusted-fork hygiene:** read/grep cloned fork code and build it deliberately;
+> do **not** run fork helper scripts blindly.
+
+## The keystone: canonical command-ID registry
+
+`nieldk`'s numbering is **authoritative**. cuu is *not* wire-compatible with nieldk
+beyond the shared RRG trunk — the two forks collide on the `2023-2042` range
+(cuu MF1/NFCA/Type2 vs nieldk HF14B/eMRTD), on `1043`, and on `3033`, and even
+their one nominal overlap (`HF14B_SCAN`) differs (nieldk 2024 vs cuu 2304). So cuu
+commands are folded into **free** nieldk ID space, and the 8 genuine colliders are
+renumbered.
+
+- **Source of truth:** [`COMMAND_ID_REGISTRY.json`](COMMAND_ID_REGISTRY.json)
+- **Human map:** [`COMMAND_ID_REGISTRY.md`](COMMAND_ID_REGISTRY.md)
+- **Generator / validator:** [`tools/registry_gen.py`](tools/registry_gen.py)
+  (stdlib only). Parses the real `data_cmd.h` of both forks, applies the curated
+  renumber/drop/profile overlay, and emits the registry. Run `--check` in CI to
+  fail on any true ID collision.
+
+Regenerate / validate:
+
+```powershell
+# cuu header is read straight from the cuu remote:
+git show cuu/main:firmware/application/src/data_cmd.h > $env:TEMP\cuu_data_cmd.h
+python -I docs/unified/tools/registry_gen.py `
+  --nieldk firmware/application/src/data_cmd.h `
+  --cuu $env:TEMP\cuu_data_cmd.h `
+  --outdir docs/unified
+```
+
+### Renumbers (cuu → unified)
+
+| cuu symbol | cuu ID | unified ID | reason (nieldk occupant) |
+|---|---|---|---|
+| `SLOT_SNAPSHOT` | 1043 | **1070** | GET_BATTERY_INFO_EX |
+| `MF1_COLLECT_OBSERVATIONS` | 2023 | **2045** | HF14A_PASSIVE_RECV |
+| `MF1_CAPTURE_SESSION` | 2026 | **2046** | HF14B_CTS_DUMP |
+| `MF1_READ_SECTOR` | 2027 | **2047** | HF14B_4_READER_APDU |
+| `MF1_DARKSIDE_STEP` | 2029 | **2048** | HF14B_4_EMRTD_BAC |
+| `NFCA_WRITE_USER_UNIT` | 2030 | **2049** | HF14B_4_EMRTD_PACE |
+| `MF1_MAGIC_PROBE` | 2032 | **2050** | HF14B_4_EMRTD_SM |
+| `LF_T55XX` | 3033 | **3049** | LF_SEARCH |
+
+Dropped: cuu `HF14B_SCAN` (2304) — nieldk's `HF14B_SCAN` (2024) is canonical.
+Superseded: cuu `ST25TB_GET/SET_SLOT_IMAGE` (4310/4311) — nieldk's
+`ST25TB_SET/GET_EMU_DATA` (4053/4054) is canonical.
+
+## Build profiles
+
+"Unified" = one tree, selectable builds — **not** one image with everything live.
+Profiles map to `Makefile` flags (the trunk already has ~30 `ENABLE_*/STANDALONE_*`
+→ `-DCONFIG_*` knobs with conditional `SRC_FILES`; new profiles extend that idiom).
+See the profile table and first-draft presets (`hf-depth`, `attack`,
+`everything-that-fits`) in [`COMMAND_ID_REGISTRY.md`](COMMAND_ID_REGISTRY.md).
+Final preset membership is gated by the flash ceiling and must be confirmed at
+link time.
+
+## Status
+
+| milestone | state |
+|---|---|
+| repo forked from nieldk, `upstream`+`cuu` remotes set + fetched | **done** |
+| canonical command-ID registry (JSON+MD+validator), renumbers documented | **done** |
+| ST25TB reconciled (IDs reserved, provenance, port plan) | **done** — see [`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md) |
+| nRF Connect SDK / ARM-GCC + nrfutil/UF2 toolchain | **blocked / Phase 0** (not on this machine) |
+
+### Phase 0 — toolchain (blocker)
+
+The build toolchain (nRF Connect SDK / ARM-GCC + `nrfutil`/UF2) is **not** set up
+on this machine and is not the user's usual ESP32/PlatformIO flow. Everything
+above (scaffolding, the registry, the ST25TB reconciliation) needs none of it and
+is done. The next phase stands up the toolchain and then does the first
+compile-verified work (wiring the ST25TB tear-off handlers). Until then, no
+firmware is built or flashed.
+
+### Hard rules
+
+- **Never flash any device without the user's explicit go-ahead.**
+- Experimental RF is tested on a **clone** Ultra, never the user's real device
+  (which currently runs nieldk v2.8.1).
+- SEOS (`TAG_TYPE_SEOS` + `nfc_seos.c`) is **upstream** — present in all three
+  forks; do not duplicate it.
+
+## Next phases (after Phase 0)
+
+1. **ST25TB tear-off** wiring + compile + clone-HW verify (first compiled port).
+2. **ISO15693 / HF15** — lift cuu's radio-independent `rfid/iso15693/*` protocol
+   layer onto nieldk's NFCT sense/activate plumbing; the capability nieldk lacks.
+3. **Live HF14A/HF15 sniffing** + cuu's deep MF1 autopwn.
+4. (Deferred) cuu's Rust CLI + web app — orthogonal to firmware capability.
