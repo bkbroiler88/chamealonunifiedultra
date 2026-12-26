@@ -122,6 +122,8 @@ class Command(enum.IntEnum):
     MF1_UID_SET = 2033      # ported from cuu (free in nieldk; keeps cuu id)
     MF1_TRAILER_SET = 2034  # ported from cuu (free in nieldk; keeps cuu id)
     MF1_BLOCK0_SET = 2038   # ported from cuu (free in nieldk; keeps cuu id)
+    TYPE2_READ = 2028       # ported from cuu (NTAG/UL read; free in nieldk)
+    TYPE2_AUTH_READ = 2031  # ported from cuu (NTAG/UL authenticated read; free in nieldk)
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020

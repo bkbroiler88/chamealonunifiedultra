@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-26T18:34:55Z",
+    "generated": "2026-12-26T22:22:18Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 268,
+      "nieldk": 270,
       "cuu": 198,
       "registry_total": 301
     }
@@ -884,6 +884,15 @@
       "notes": ""
     },
     {
+      "symbol": "DATA_CMD_TYPE2_READ",
+      "id": 2028,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
       "symbol": "DATA_CMD_HF14B_4_EMRTD_BAC",
       "id": 2029,
       "range": "hf_reader",
@@ -899,6 +908,15 @@
       "origin": "nieldk",
       "status": "active",
       "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_TYPE2_AUTH_READ",
+      "id": 2031,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
       "notes": ""
     },
     {
@@ -2527,15 +2545,6 @@
       "renumbered_from": 2026
     },
     {
-      "symbol": "DATA_CMD_TYPE2_READ",
-      "id": 2028,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": ""
-    },
-    {
       "symbol": "DATA_CMD_MF1_DARKSIDE_STEP",
       "id": 2048,
       "range": "hf_reader",
@@ -2554,15 +2563,6 @@
       "profile": "mf1_autopwn",
       "notes": "",
       "renumbered_from": 2030
-    },
-    {
-      "symbol": "DATA_CMD_TYPE2_AUTH_READ",
-      "id": 2031,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": ""
     },
     {
       "symbol": "DATA_CMD_DESFIRE_READER",

@@ -163,6 +163,10 @@
 #define DATA_CMD_MF1_TRAILER_SET                  (2034)  /* guarded sector-trailer write (cuu 2034, free here) */
 #define DATA_CMD_MF1_BLOCK0_SET                   (2038)  /* guarded block-0 write, gen1a/gen2 (cuu 2038, free here) */
 
+// --- cuu Type-2 (NTAG / MIFARE Ultralight) reads (self-contained modules) ---
+#define DATA_CMD_TYPE2_READ                       (2028)  /* NTAG/UL read: version/4-page/signature/counter/tearing/FAST_READ (cuu) */
+#define DATA_CMD_TYPE2_AUTH_READ                  (2031)  /* NTAG/UL authenticated read: PWD_AUTH 0x1B or UL-C 3DES (cuu) */
+
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)
 

@@ -43,6 +43,8 @@
 #include "rc522.h"
 #include "mf1_magic.h"
 #include "mf1_magic_write.h"
+#include "type2_commands.h"
+#include "type2_auth.h"
 #if CONFIG_ENABLE_HF14B_SCAN
 #include "nfcb_reader.h"
 #include "nfc_14b_4.h"
@@ -1396,6 +1398,24 @@ static data_frame_tx_t *cmd_processor_mf1_block0_set(uint16_t cmd, uint16_t stat
     uint8_t output[32];
     uint16_t output_length = 0;
     status = mf1_block0_set(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+// Type-2 (NTAG / MIFARE Ultralight) reads, ported from cuu's self-contained
+// rfid/reader/hf/type2_commands.c (plain read) and the carved type2_auth.c
+// (authenticated read) -- NOT cuu's cmd_processor_nfca mux. Both cuu ids free
+// in nieldk. Wire formats in type2_commands.h / type2_auth.h.
+static data_frame_tx_t *cmd_processor_type2_read(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[34];
+    uint16_t output_length = 0;
+    status = type2_read_command(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+static data_frame_tx_t *cmd_processor_type2_auth_read(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[16];
+    uint16_t output_length = 0;
+    status = mf0_type2_auth_read(length, data, output, &output_length);
     return data_frame_make(cmd, status, output_length, output);
 }
 
@@ -5835,6 +5855,8 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_MF1_UID_SET,                  before_hf_reader_run,        cmd_processor_mf1_uid_set,                   after_hf_reader_run    },
     {    DATA_CMD_MF1_TRAILER_SET,              before_hf_reader_run,        cmd_processor_mf1_trailer_set,               after_hf_reader_run    },
     {    DATA_CMD_MF1_BLOCK0_SET,               before_hf_reader_run,        cmd_processor_mf1_block0_set,                after_hf_reader_run    },
+    {    DATA_CMD_TYPE2_READ,                   before_hf_reader_run,        cmd_processor_type2_read,                    after_hf_reader_run    },
+    {    DATA_CMD_TYPE2_AUTH_READ,              before_hf_reader_run,        cmd_processor_type2_auth_read,               after_hf_reader_run    },
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_READ,                 before_hf_reader_run,        cmd_processor_mf0_ulc_read,                  after_hf_reader_run    },

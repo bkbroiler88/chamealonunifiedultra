@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-26T18:34:55Z`
+- Generated: `2026-12-26T22:22:18Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **268** · cuu commands: **198** · registry entries: **301**
+- nieldk commands: **270** · cuu commands: **198** · registry entries: **301**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -162,10 +162,10 @@ renumbered (table below).
 | 2025 | `DATA_CMD_ST25TB_SCAN` | nieldk | active | base |  |
 | 2026 | `DATA_CMD_HF14B_CTS_DUMP` | nieldk | active | base |  |
 | 2027 | `DATA_CMD_HF14B_4_READER_APDU` | nieldk | active | base |  |
-| 2028 | `DATA_CMD_TYPE2_READ` | cuu | planned | mf1_autopwn |  |
+| 2028 | `DATA_CMD_TYPE2_READ` | cuu | ported | mf1_autopwn |  |
 | 2029 | `DATA_CMD_HF14B_4_EMRTD_BAC` | nieldk | active | base |  |
 | 2030 | `DATA_CMD_HF14B_4_EMRTD_PACE` | nieldk | active | base |  |
-| 2031 | `DATA_CMD_TYPE2_AUTH_READ` | cuu | planned | mf1_autopwn |  |
+| 2031 | `DATA_CMD_TYPE2_AUTH_READ` | cuu | ported | mf1_autopwn |  |
 | 2032 | `DATA_CMD_HF14B_4_EMRTD_SM` | nieldk | active | base |  |
 | 2033 | `DATA_CMD_MF1_UID_SET` | cuu | ported | mf1_autopwn |  |
 | 2034 | `DATA_CMD_MF1_TRAILER_SET` | cuu | ported | mf1_autopwn |  |
