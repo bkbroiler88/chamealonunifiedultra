@@ -100,6 +100,7 @@ link time.
 | nRF toolchain + clean trunk compile | **done** — builds clean in WSL |
 | MF1 AutoPwn native ports | **6 landed** — READ_SECTOR, INSPECT, MAGIC_PROBE, UID_SET, TRAILER_SET, BLOCK0_SET (+5.9 KB flash / 0 RAM) |
 | MF1 reads HW-verified | **done** — READ_SECTOR + INSPECT on a clone Ultra (acdf9d8) vs a Flipper-emulated MFC-1K |
+| MF1 HW-verified (real card) | **4/6** — READ_SECTOR (all 16 sectors), INSPECT, MAGIC_PROBE (correct not-magic), TRAILER_SET (real write+restore, verified) on a real MFC-1K fob. UID_SET/BLOCK0_SET pending a magic card |
 
 ### Phase 0 — toolchain (resolved) + trunk build
 
