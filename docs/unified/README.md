@@ -98,7 +98,7 @@ link time.
 | ST25TB reconciled (IDs reserved, provenance, port plan) | **done** — see [`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md) |
 | HF15 / ISO15693 port plan | **done** (planned) — see [`HF15_PORT_PLAN.md`](HF15_PORT_PLAN.md) |
 | nRF toolchain + clean trunk compile | **done** — builds clean in WSL |
-| MF1 AutoPwn native ports | **in progress** — READ_SECTOR + INSPECT + MAGIC_PROBE landed (+3.5 KB flash / 0 RAM) |
+| MF1 AutoPwn native ports | **6 landed** — READ_SECTOR, INSPECT, MAGIC_PROBE, UID_SET, TRAILER_SET, BLOCK0_SET (+5.9 KB flash / 0 RAM) |
 
 ### Phase 0 — toolchain (resolved) + trunk build
 
@@ -143,6 +143,20 @@ renumbered from cuu 2032) followed, this time by **reusing cuu's self-contained
 nieldk's RC522 primitives unchanged (+3.4 KB flash, 0 RAM). So the merge has two
 native-port modes, both avoiding cuu's restructured mux: **reimplement-on-primitives**
 (small commands) and **reuse-a-focused-cuu-module** (self-contained ones).
+
+The magic-card **write** batch — `MF1_UID_SET` (2033), `MF1_TRAILER_SET` (2034),
+`MF1_BLOCK0_SET` (2038), all free cuu ids — used a variant of mode (b): the three
+guarded write flows were **carved verbatim** out of cuu's `nfca_commands.c` (mux
+file) into a new focused `rfid/reader/hf/mf1_magic_write.c` (+ its `classic_model_check`
+/ `classic_access_valid` helpers), logic unchanged, exposed via three thin handlers
+— so the mux itself is still not imported. `block0_set` reuses the already-ported
+`mf1_magic_probe()` to gate on confirmed gen1a/gen2. Two fixes fell out: nieldk had
+gated the Gen1a magic-unlock primitive (`pcd_14a_reader_gen1a_unlock/uplock`) behind
+`CONFIG_STANDALONE_AUTOCLONE` (off by default) — un-gated into core since magic-write
+needs it; and `mf1_magic.c`/`mf1_magic_write.c` were moved out of the `ENABLE_HF14B_SCAN`
+Makefile block into the core source list (they are 14A features). **These writes are
+DESTRUCTIVE and compile-only / HW-unverified** — clone Ultra + a magic card, behind an
+explicit per-flash go-ahead.
 
 Takeaway for the merge: because cuu restructured subsystems, most cuu commands are
 best **re-implemented natively** on nieldk's primitives at the registry's canonical

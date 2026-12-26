@@ -42,6 +42,7 @@
 #include "protocols/fdxb.h"
 #include "rc522.h"
 #include "mf1_magic.h"
+#include "mf1_magic_write.h"
 #if CONFIG_ENABLE_HF14B_SCAN
 #include "nfcb_reader.h"
 #include "nfc_14b_4.h"
@@ -1369,6 +1370,32 @@ static data_frame_tx_t *cmd_processor_mf1_magic_probe(uint16_t cmd, uint16_t sta
     uint8_t output[128];
     uint16_t output_length = 0;
     status = mf1_magic_probe(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+// Magic-card WRITE ops, carved verbatim from cuu's nfca_commands.c into
+// rfid/reader/hf/mf1_magic_write.c (NOT cuu's cmd_processor_nfca mux). All three
+// keep cuu's own ids (free in nieldk): UID_SET 2033, TRAILER_SET 2034,
+// BLOCK0_SET 2038. Wire formats per mf1_magic_write.{h,c}. DESTRUCTIVE + HW-
+// unverified (compile-only): clone Ultra + magic card, explicit flash go-ahead.
+static data_frame_tx_t *cmd_processor_mf1_uid_set(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[32];
+    uint16_t output_length = 0;
+    status = mf1_uid_set(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+static data_frame_tx_t *cmd_processor_mf1_trailer_set(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[32];
+    uint16_t output_length = 0;
+    status = mf1_trailer_set(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+static data_frame_tx_t *cmd_processor_mf1_block0_set(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[32];
+    uint16_t output_length = 0;
+    status = mf1_block0_set(length, data, output, &output_length);
     return data_frame_make(cmd, status, output_length, output);
 }
 
@@ -5805,6 +5832,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_MF1_READ_SECTOR,              before_hf_reader_run,        cmd_processor_mf1_read_sector,               after_hf_reader_run    },
     {    DATA_CMD_MF1_INSPECT,                  before_hf_reader_run,        cmd_processor_mf1_inspect,                   after_hf_reader_run    },
     {    DATA_CMD_MF1_MAGIC_PROBE,              before_hf_reader_run,        cmd_processor_mf1_magic_probe,               after_hf_reader_run    },
+    {    DATA_CMD_MF1_UID_SET,                  before_hf_reader_run,        cmd_processor_mf1_uid_set,                   after_hf_reader_run    },
+    {    DATA_CMD_MF1_TRAILER_SET,              before_hf_reader_run,        cmd_processor_mf1_trailer_set,               after_hf_reader_run    },
+    {    DATA_CMD_MF1_BLOCK0_SET,               before_hf_reader_run,        cmd_processor_mf1_block0_set,                after_hf_reader_run    },
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_READ,                 before_hf_reader_run,        cmd_processor_mf0_ulc_read,                  after_hf_reader_run    },

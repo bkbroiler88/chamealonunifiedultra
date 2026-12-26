@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-26T18:02:53Z`
+- Generated: `2026-12-26T18:34:55Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **265** · cuu commands: **198** · registry entries: **301**
+- nieldk commands: **268** · cuu commands: **198** · registry entries: **301**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -167,12 +167,12 @@ renumbered (table below).
 | 2030 | `DATA_CMD_HF14B_4_EMRTD_PACE` | nieldk | active | base |  |
 | 2031 | `DATA_CMD_TYPE2_AUTH_READ` | cuu | planned | mf1_autopwn |  |
 | 2032 | `DATA_CMD_HF14B_4_EMRTD_SM` | nieldk | active | base |  |
-| 2033 | `DATA_CMD_MF1_UID_SET` | cuu | planned | mf1_autopwn |  |
-| 2034 | `DATA_CMD_MF1_TRAILER_SET` | cuu | planned | mf1_autopwn |  |
+| 2033 | `DATA_CMD_MF1_UID_SET` | cuu | ported | mf1_autopwn |  |
+| 2034 | `DATA_CMD_MF1_TRAILER_SET` | cuu | ported | mf1_autopwn |  |
 | 2035 | `DATA_CMD_DESFIRE_READER` | cuu | planned | desfire_cuu |  |
 | 2036 | `DATA_CMD_HF14A_SNIFF_LIVE` | cuu | planned | nfc_sniff |  |
 | 2037 | `DATA_CMD_HF15_SNIFF_LIVE` | cuu | planned | hf15 |  |
-| 2038 | `DATA_CMD_MF1_BLOCK0_SET` | cuu | planned | mf1_autopwn |  |
+| 2038 | `DATA_CMD_MF1_BLOCK0_SET` | cuu | ported | mf1_autopwn |  |
 | 2039 | `DATA_CMD_MF1_MAINTENANCE` | cuu | planned | mf1_autopwn |  |
 | 2040 | `DATA_CMD_MF1_INSPECT` | cuu | ported | mf1_autopwn |  |
 | 2041 | `DATA_CMD_MF1_UID_SPECIAL` | cuu | planned | mf1_autopwn |  |

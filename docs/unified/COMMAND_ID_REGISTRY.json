@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-26T18:02:53Z",
+    "generated": "2026-12-26T18:34:55Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 265,
+      "nieldk": 268,
       "cuu": 198,
       "registry_total": 301
     }
@@ -908,6 +908,33 @@
       "origin": "nieldk",
       "status": "active",
       "profile": "base",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_UID_SET",
+      "id": 2033,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_TRAILER_SET",
+      "id": 2034,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_BLOCK0_SET",
+      "id": 2038,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
       "notes": ""
     },
     {
@@ -2538,24 +2565,6 @@
       "notes": ""
     },
     {
-      "symbol": "DATA_CMD_MF1_UID_SET",
-      "id": 2033,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_MF1_TRAILER_SET",
-      "id": 2034,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": ""
-    },
-    {
       "symbol": "DATA_CMD_DESFIRE_READER",
       "id": 2035,
       "range": "hf_reader",
@@ -2580,15 +2589,6 @@
       "origin": "cuu",
       "status": "planned",
       "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_MF1_BLOCK0_SET",
-      "id": 2038,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
       "notes": ""
     },
     {

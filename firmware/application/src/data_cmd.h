@@ -159,6 +159,9 @@
 #define DATA_CMD_MF1_READ_SECTOR                 (2047)  /* auth+read a whole MIFARE Classic sector (cuu 2027) */
 #define DATA_CMD_MF1_INSPECT                      (2040)  /* magic/PRNG/key-credential inspection (cuu 2040, free here) */
 #define DATA_CMD_MF1_MAGIC_PROBE                  (2050)  /* gen1a/gen2 magic backdoor probe (cuu 2032 -> 2050) */
+#define DATA_CMD_MF1_UID_SET                      (2033)  /* magic-card UID write, gen1a/CUID (cuu 2033, free here) */
+#define DATA_CMD_MF1_TRAILER_SET                  (2034)  /* guarded sector-trailer write (cuu 2034, free here) */
+#define DATA_CMD_MF1_BLOCK0_SET                   (2038)  /* guarded block-0 write, gen1a/gen2 (cuu 2038, free here) */
 
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)

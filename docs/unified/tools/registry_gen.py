@@ -71,6 +71,7 @@ PORTED_FROM_CUU = {
     "MF1_READ_SECTOR",   # implemented natively at the renumbered id 2047
     "MF1_INSPECT",       # cuu mf1_magic.c module, cuu id 2040 (free here)
     "MF1_MAGIC_PROBE",   # cuu mf1_magic.c module, renumbered 2032 -> 2050
+    "MF1_UID_SET","MF1_TRAILER_SET","MF1_BLOCK0_SET",  # cuu mf1_magic_write.c, free ids
 }
 
 # cuu commands NOT ported: a nieldk-canonical equivalent already exists.

@@ -119,6 +119,9 @@ class Command(enum.IntEnum):
     MF1_READ_SECTOR = 2047  # ported from cuu (cuu id 2027 collided with HF14B_4_READER_APDU; renumbered per COMMAND_ID_REGISTRY)
     MF1_INSPECT = 2040      # ported from cuu (free in nieldk; keeps cuu id)
     MF1_MAGIC_PROBE = 2050  # ported from cuu (cuu id 2032 collided with HF14B_4_EMRTD_SM; renumbered)
+    MF1_UID_SET = 2033      # ported from cuu (free in nieldk; keeps cuu id)
+    MF1_TRAILER_SET = 2034  # ported from cuu (free in nieldk; keeps cuu id)
+    MF1_BLOCK0_SET = 2038   # ported from cuu (free in nieldk; keeps cuu id)
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020
