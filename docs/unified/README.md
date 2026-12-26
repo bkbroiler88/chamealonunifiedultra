@@ -99,6 +99,7 @@ link time.
 | HF15 / ISO15693 port plan | **done** (planned) — see [`HF15_PORT_PLAN.md`](HF15_PORT_PLAN.md) |
 | nRF toolchain + clean trunk compile | **done** — builds clean in WSL |
 | MF1 AutoPwn native ports | **6 landed** — READ_SECTOR, INSPECT, MAGIC_PROBE, UID_SET, TRAILER_SET, BLOCK0_SET (+5.9 KB flash / 0 RAM) |
+| MF1 reads HW-verified | **done** — READ_SECTOR + INSPECT on a clone Ultra (acdf9d8) vs a Flipper-emulated MFC-1K |
 
 ### Phase 0 — toolchain (resolved) + trunk build
 
