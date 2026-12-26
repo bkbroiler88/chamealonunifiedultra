@@ -1306,6 +1306,52 @@ static data_frame_tx_t *cmd_processor_mf1_read_one_block(uint16_t cmd, uint16_t 
     return data_frame_make(cmd, status, sizeof(block), block);
 }
 
+// Ported from SecLabz/ChameleonUnleashed MF1_READ_SECTOR (cuu id 2027 -> 2047).
+// Implemented natively on nieldk's Crypto1 reader primitives (auth+read per
+// block, mirroring cmd_processor_mf1_read_one_block) instead of importing cuu's
+// unified cmd_processor_nfca. Payload: type(1) sector(1) key[6]. Returns the
+// sector's blocks concatenated (16 B each): 4 blocks for sectors 0..31, 16 for
+// 4K sectors 32..39. On a mid-sector failure, returns the blocks read so far
+// (so a short length makes the failure visible) with the failing status.
+static data_frame_tx_t *cmd_processor_mf1_read_sector(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    typedef struct {
+        uint8_t type;
+        uint8_t sector;
+        uint8_t key[6];
+    } PACKED payload_t;
+    if (length != sizeof(payload_t)) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+
+    payload_t *payload = (payload_t *)data;
+    if (payload->sector >= 40) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+
+    uint8_t first_block, block_count;
+    if (payload->sector < 32) {
+        first_block = payload->sector * 4;
+        block_count = 4;
+    } else {
+        first_block = 128 + (payload->sector - 32) * 16;
+        block_count = 16;
+    }
+
+    uint8_t out[16 * 16];
+    for (uint8_t i = 0; i < block_count; i++) {
+        uint8_t blk = first_block + i;
+        status = auth_key_use_522_hw(blk, payload->type, payload->key);
+        if (status != STATUS_HF_TAG_OK) {
+            return data_frame_make(cmd, status, i * 16, out);
+        }
+        status = pcd_14a_reader_mf1_read(blk, out + i * 16);
+        if (status != STATUS_HF_TAG_OK) {
+            return data_frame_make(cmd, status, i * 16, out);
+        }
+    }
+    return data_frame_make(cmd, STATUS_HF_TAG_OK, block_count * 16, out);
+}
+
 static data_frame_tx_t *cmd_processor_mf1_write_one_block(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
     typedef struct {
         uint8_t type;
@@ -5736,6 +5782,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
 
     {    DATA_CMD_MF1_AUTH_ONE_KEY_BLOCK,       before_hf_reader_run,        cmd_processor_mf1_auth_one_key_block,        after_hf_reader_run    },
     {    DATA_CMD_MF1_READ_ONE_BLOCK,           before_hf_reader_run,        cmd_processor_mf1_read_one_block,            after_hf_reader_run    },
+    {    DATA_CMD_MF1_READ_SECTOR,              before_hf_reader_run,        cmd_processor_mf1_read_sector,               after_hf_reader_run    },
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_READ,                 before_hf_reader_run,        cmd_processor_mf0_ulc_read,                  after_hf_reader_run    },

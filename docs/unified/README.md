@@ -98,7 +98,7 @@ link time.
 | ST25TB reconciled (IDs reserved, provenance, port plan) | **done** — see [`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md) |
 | HF15 / ISO15693 port plan | **done** (planned) — see [`HF15_PORT_PLAN.md`](HF15_PORT_PLAN.md) |
 | nRF toolchain + clean trunk compile | **done** — builds clean in WSL |
-| first compiled feature port | **open** — see "scope finding" below |
+| first compiled feature port (`MF1_READ_SECTOR`) | **done** — pipeline proven, +160 B flash / 0 RAM |
 
 ### Phase 0 — toolchain (resolved) + trunk build
 
@@ -121,8 +121,25 @@ the tear-off/write delta is a dedicated **RF-TX sub-project** needing clone-HW
 validation, not a quick wire-up (detail in
 [`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md)). A clean pipeline-proving
 first port is better taken on a cuu command that rides nieldk's **existing**
-subsystems (e.g. a deep-MF1 autopwn step on nieldk's Crypto1 reader, or the device-
-level `SLOT_SNAPSHOT`) — pending a direction decision.
+subsystems.
+
+**Pipeline proven (first compiled port): `MF1_READ_SECTOR` @ renumbered id 2047.**
+`SLOT_SNAPSHOT` turned out entangled in cuu's slot-image/WEB_API subsystem, and
+every cuu MF1 autopwn command dispatches through one unified `cmd_processor_nfca`
+mux — cuu restructured subsystems, so a faithful drop-in pulls in that structure.
+So `MF1_READ_SECTOR` was implemented **natively** on nieldk's existing Crypto1
+primitives (`auth_key_use_522_hw` + `pcd_14a_reader_mf1_read`, one handler in
+`app_cmd.c`), not by importing cuu's mux. It exercises the whole pipeline at once:
+dispatch wiring + the 2027→2047 renumber + nieldk's reader subsystem + the host
+client (`chameleon_enum.py` `Command.MF1_READ_SECTOR = 2047`, resolves and
+round-trips under `@enum.unique`). Clean compile, **+160 B flash, 0 RAM** vs the
+trunk baseline. Payload `type(1) sector(1) key[6]` → the sector's blocks (4 blocks
+for sectors 0-31, 16 for 4K sectors 32-39); partial return on a mid-sector failure.
+
+Takeaway for the merge: because cuu restructured subsystems, most cuu commands are
+best **re-implemented natively** on nieldk's primitives at the registry's canonical
+id, not lifted wholesale. The RF-TX work (ST25TB write/tear-off, HF15 reader glue)
+stays parked until the pipeline work is signed off.
 
 ### Hard rules
 

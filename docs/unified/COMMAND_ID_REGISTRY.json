@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-26T16:55:39Z",
+    "generated": "2026-12-26T17:30:17Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 262,
+      "nieldk": 263,
       "cuu": 198,
       "registry_total": 301
     }
@@ -909,6 +909,16 @@
       "status": "active",
       "profile": "base",
       "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_READ_SECTOR",
+      "id": 2047,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2027
     },
     {
       "symbol": "DATA_CMD_HF14A_SET_FIELD_ON",
@@ -2469,16 +2479,6 @@
       "profile": "mf1_autopwn",
       "notes": "",
       "renumbered_from": 2026
-    },
-    {
-      "symbol": "DATA_CMD_MF1_READ_SECTOR",
-      "id": 2047,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": "",
-      "renumbered_from": 2027
     },
     {
       "symbol": "DATA_CMD_TYPE2_READ",

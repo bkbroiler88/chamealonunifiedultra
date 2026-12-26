@@ -68,6 +68,7 @@ RENUMBER = {
 # provenance honest (origin=cuu, status=ported) instead of mislabeling as trunk.
 PORTED_FROM_CUU = {
     "ST25TB_INFO","ST25TB_READ_BLOCK","ST25TB_DUMP","ST25TB_TEAROFF","ST25TB_WRITE_BLOCK",
+    "MF1_READ_SECTOR",   # implemented natively at the renumbered id 2047
 }
 
 # cuu commands NOT ported: a nieldk-canonical equivalent already exists.
@@ -149,15 +150,18 @@ def build(nieldk_path, cuu_path):
             origin, status = "trunk", "active"   # shared RRG trunk heritage
         else:
             origin, status = "nieldk", "active"  # nieldk fork addition
-        commands.append({
+        entry = {
             "symbol": "DATA_CMD_"+sym, "id": cid, "range": range_of(cid),
             "origin": origin, "status": status,
             "profile": PROFILE.get(sym, default_profile(cid)),
             "notes": NOTES.get(sym, ""),
-        })
+        }
+        # Ported-into-trunk symbol that was renumbered: keep its provenance.
+        if sym in RENUMBER and c_sym.get(sym) is not None and c_sym[sym] != cid:
+            entry["renumbered_from"] = c_sym[sym]
+        commands.append(entry)
 
     # 2) cuu-only commands (not already an active nieldk symbol).
-    collisions_resolved = []
     for sym, cid in sorted(c_sym.items(), key=lambda kv: kv[1]):
         if sym in n_sym:
             continue  # same symbol already canonical via nieldk
@@ -187,21 +191,33 @@ def build(nieldk_path, cuu_path):
         }
         if sym in RENUMBER:
             entry["renumbered_from"] = cid
-            # what nieldk uses at the colliding cuu id:
-            clash = ", ".join("DATA_CMD_"+s for s in n_id.get(cid, [])) or "(none)"
-            collisions_resolved.append({
-                "symbol":"DATA_CMD_"+sym, "cuu_id": cid, "assigned_id": new_id,
-                "nieldk_occupant_at_cuu_id": clash,
-            })
         commands.append(entry)
 
+    # Renumber/collision table, built from the authoritative RENUMBER map so it
+    # stays complete even after a renumbered symbol is ported into nieldk's
+    # header (then it's absent from the cuu-only loop above).
+    collisions_resolved = []
+    for s in sorted(RENUMBER, key=lambda k: RENUMBER[k]):
+        cuu_id = c_sym.get(s)
+        if cuu_id is None:
+            continue
+        clash = ", ".join("DATA_CMD_"+x for x in n_id.get(cuu_id, []) if x != s) or "(none)"
+        collisions_resolved.append({
+            "symbol":"DATA_CMD_"+s, "cuu_id": cuu_id, "assigned_id": RENUMBER[s],
+            "nieldk_occupant_at_cuu_id": clash,
+        })
+
     # Validate renumber targets are free in nieldk and unique among themselves.
+    # A target occupied ONLY by its own renumbered symbol is not a collision --
+    # that means the command has already been ported into the trunk at its
+    # assigned id (e.g. MF1_READ_SECTOR @2047), which is the success case.
     errors = []
-    used = dict(n_sym_byid(n_id))
     assigned = {}
     for sym, nid in RENUMBER.items():
-        if nid in used:
-            errors.append(f"renumber target {nid} for {sym} already used by {used[nid]} in nieldk")
+        others = [x for x in n_id.get(nid, []) if x != sym]
+        if others:
+            errors.append(f"renumber target {nid} for {sym} already used by "
+                          f"{', '.join(others)} in nieldk")
         if nid in assigned:
             errors.append(f"renumber target {nid} assigned twice ({assigned[nid]} and {sym})")
         assigned[nid] = sym
@@ -226,12 +242,6 @@ def build(nieldk_path, cuu_path):
         for s in RENUMBER
     ]
     return registry, hard, errors
-
-def n_sym_byid(n_id):
-    out = {}
-    for cid, syms in n_id.items():
-        out[cid] = ", ".join(syms)
-    return out
 
 PROFILE_DEFS = {
     "base":          "Shared trunk (RRG) + nieldk core. Always built.",
