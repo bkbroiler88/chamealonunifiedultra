@@ -96,16 +96,33 @@ link time.
 | repo forked from nieldk, `upstream`+`cuu` remotes set + fetched | **done** |
 | canonical command-ID registry (JSON+MD+validator), renumbers documented | **done** |
 | ST25TB reconciled (IDs reserved, provenance, port plan) | **done** — see [`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md) |
-| nRF Connect SDK / ARM-GCC + nrfutil/UF2 toolchain | **blocked / Phase 0** (not on this machine) |
+| HF15 / ISO15693 port plan | **done** (planned) — see [`HF15_PORT_PLAN.md`](HF15_PORT_PLAN.md) |
+| nRF toolchain + clean trunk compile | **done** — builds clean in WSL |
+| first compiled feature port | **open** — see "scope finding" below |
 
-### Phase 0 — toolchain (blocker)
+### Phase 0 — toolchain (resolved) + trunk build
 
-The build toolchain (nRF Connect SDK / ARM-GCC + `nrfutil`/UF2) is **not** set up
-on this machine and is not the user's usual ESP32/PlatformIO flow. Everything
-above (scaffolding, the registry, the ST25TB reconciliation) needs none of it and
-is done. The next phase stands up the toolchain and then does the first
-compile-verified work (wiring the ST25TB tear-off handlers). Until then, no
-firmware is built or flashed.
+The toolchain is in **WSL** (`~/esbtool`: xPack arm-none-eabi-gcc 13.2.1 + nrfutil
+9.0), not on the Windows PATH — build from WSL
+(`wsl -e bash -lc 'export PATH=$HOME/esbtool:$HOME/esbtool/armgcc/bin:$PATH; cd
+firmware/application && make -j'`). The `tiny-crypto-c` submodule must be
+`git submodule update --init` first.
+
+**Trunk compiles clean** (stock, no feature flags):
+`text 545452 · data 1876 · bss 187188` — flash ≈ 534 KB (fits the ~820 KB app
+region, ~270 KB headroom), BSS ≈ 183 KB. Nothing flashed.
+
+### Scope finding — first compiled feature
+
+The staged ST25TB tear-off turned out **not** to be the easy first port: nieldk
+already absorbed cuu's ST25TB *read* path and deliberately stripped write/tear-off
++ the `hf_radio` layer (reader header literally says write is "out of scope"). So
+the tear-off/write delta is a dedicated **RF-TX sub-project** needing clone-HW
+validation, not a quick wire-up (detail in
+[`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md)). A clean pipeline-proving
+first port is better taken on a cuu command that rides nieldk's **existing**
+subsystems (e.g. a deep-MF1 autopwn step on nieldk's Crypto1 reader, or the device-
+level `SLOT_SNAPSHOT`) — pending a direction decision.
 
 ### Hard rules
 

@@ -72,6 +72,38 @@ compiled path, so the default build is untouched:
 | 4054 | `DATA_CMD_ST25TB_GET_EMU_DATA` | nieldk | emulation image get (canonical) |
 | ~~4310/4311~~ | `ST25TB_GET/SET_SLOT_IMAGE` | cuu | **superseded** by 4053/4054 — not adopted |
 
+## ⚠ Compile-time finding (2026-12-26, build 1) — tear-off scope is larger than the staged files suggest
+
+After the trunk built clean in WSL (`text 545452 / data 1876 / bss 187188`), I
+traced the tear-off's dependencies against the **actual** nieldk trunk:
+
+- nieldk's `st25tb_reader.h` exposes **only** `st25tb_reader_scan()` and its header
+  comment states write/tear-off/repair-db/anticollision-retry are **"out of scope
+  here"** — nieldk intentionally took cuu's ST25TB **read** path and dropped the
+  rest.
+- There is **no `hf_radio.{c,h}`** in nieldk at all. cuu's `st25tb_tearoff.c`
+  needs `hf_radio_expired/recover/tearoff_reset()` + `hf_radio_tearoff_last_off_cycles`
+  and the reader entry points `st25tb_tearoff_read()` /
+  `st25tb_tearoff_write_selected()` — **none exist in nieldk**.
+
+**Consequences for the ST25TB command set on this trunk:**
+
+| cmd | verdict |
+|---|---|
+| `ST25TB_INFO` 2305 | thin read-only wrapper over the existing scan header (low value; scan still reads all blocks under the hood) |
+| `ST25TB_READ_BLOCK` 2306 | needs a new single-block read entry on the reader (scan only returns the whole dump) |
+| `ST25TB_DUMP` 2307 | **redundant** — this is exactly what `ST25TB_SCAN` (2025) already does. Recommend aliasing to 2025 / not adding. |
+| `ST25TB_WRITE_BLOCK` 2311 | needs reader **RF-TX** (bit-banged ASK write) — nieldk has none |
+| `ST25TB_TEAROFF` 2310 | needs write **+** a cycle-precise field-drop (`hf_radio` layer) — RF-timing-critical |
+
+So "ST25TB tear-off = the easy first port that proves the pipeline" is **inverted**
+on nieldk: nieldk already absorbed the easy (read) part, leaving the hard RF-TX part
+as the delta. Wiring the tear-off now would mean standing up a whole RF-TX layer
+(cuu's `hf_radio` + reader write/timed-drop on cuu's RC522-SDR primitives, which
+nieldk's reader diverged 305 lines away from) — a dedicated RF sub-project that must
+be built carefully and **validated on a clone Ultra**, not guess-wired. Held pending
+a direction decision (see README status).
+
 ## Remaining port steps (toolchain-gated)
 
 Do these once the nRF Connect SDK / ARM-GCC toolchain is stood up (Phase 0), on a
