@@ -1,5 +1,14 @@
 # Picopass / HID iCLASS reader — port scope
 
+> **UPDATE 2026-12-27 — the "FSK demod is the blocker" premise below was WRONG.**
+> The FSK de-risk spike ([`PICOPASS_FSK_DERISK.md`](PICOPASS_FSK_DERISK.md)) found
+> legacy iCLASS tag replies are **single-subcarrier fc/32** (SOF 0x1D/EOF 0xB8) —
+> already decoded by the existing HF15 demod — and that the reader *selects*
+> single vs dual (FSK) subcarrier via request-flag bit 0. A new FSK demod is a
+> **contingency, not a blocker**. The iCLASS CRC is ported + validated there.
+> Read the de-risk doc for the corrected risk picture and revised increments;
+> the FSK-centred text below is kept only for history.
+
 **Status:** scoped, not started. Unlike every other port in this tree, **no source
 fork has iCLASS** (checked nieldk, SecLabz/cuu, upstream RRG — zero hits). This is
 a **from-scratch implementation** built on the HF15/NFC-V RC522-SDR transport, with
@@ -20,11 +29,12 @@ Picopass is **ISO15693-*like* but NOT compliant** (ST and TI material agree: sam
 - **Reader→card:** 1-of-4 PPM ASK, same family as ISO15693 high-rate (TI: ISO-control
   0x86 = "ISO15693 high data rate, 1-of-4"). **Reuses HF15 `nfcv_tx`** level TX — but
   with iCLASS framing/SOF and the iCLASS CRC16 (different poly/init from ISO15693).
-- **Card→reader:** default is **FSK (dual subcarrier ~423.75/484.28 kHz)**, NOT
-  ISO15693's single subcarrier. **The HF15 RX demod (`nfcv_reader_decode_iq`, single-
-  subcarrier) will NOT decode an iCLASS FSK reply** — this needs a **new FSK
-  demodulator** over the same raw I/Q capture. (A single-subcarrier mode reportedly
-  exists; the FSK path is the realistic target.) This is the biggest transport unknown.
+- **Card→reader:** ~~default is FSK~~ **[CORRECTED — see de-risk doc]** legacy
+  iCLASS replies **single-subcarrier fc/32** (SOF 0x1D/EOF 0xB8), which
+  `nfcv_reader_decode_iq` already decodes; the reader requests it by clearing
+  request-flag bit 0 (`ISO15693_REQ_DUAL_SUBCARRIER`). The FSK dual-subcarrier
+  (423.75/484.28 kHz) mode is ISO15693-optional; if a card ever forces it, port
+  Proxmark's `Handle15693FSKSamplesFromTag` — a contingency, not the blocker.
 - **Timing:** tag replies ~330 µs after the reader command (Proxmark notes iCLASS
   differs slightly from ISO15693) — the capture window/offset needs iCLASS tuning.
 
