@@ -633,7 +633,18 @@ ifeq ($(strip $(ENABLE_HF15)),1)
     $(PROJ_DIR)/rfid/iso15693/frame.c \
     $(PROJ_DIR)/rfid/reader/hf/nfcv_reader_codec.c \
     $(PROJ_DIR)/rfid/reader/hf/nfcv_reader.c \
-    $(PROJ_DIR)/rfid/reader/hf/nfcv_glue.c
+    $(PROJ_DIR)/rfid/reader/hf/nfcv_glue.c \
+    $(PROJ_DIR)/rfid/iso15693/session.c \
+    $(PROJ_DIR)/rfid/iso15693/standard.c \
+    $(PROJ_DIR)/rfid/iso15693/memory.c \
+    $(PROJ_DIR)/rfid/iso15693/slix.c \
+    $(PROJ_DIR)/rfid/nfctag/hf/nfcv_radio.c \
+    $(PROJ_DIR)/rfid/nfctag/hf/nfc_15.c
+  # rf_timeslot.c (rf_timeslot_run/_deadline) is needed by nfcv_radio; ST25TB
+  # also pulls it in, so add it here only when ST25TB isn't already doing so.
+  ifneq ($(strip $(ENABLE_ST25TB_EMULATE)),1)
+    SRC_FILES += $(PROJ_DIR)/utils/rf_timeslot.c
+  endif
 endif
 # ST25TB emulation shares only the ISO15693 CRC (now inlined), not the 14B
 # reader, so it builds independently of ENABLE_HF14B_SCAN.

@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* ISO15693 / NFC-V tag emulation handler, ported from SecLabz/ChameleonUnleashed
+ * nfc_15.c. Adapted to nieldk: update_field drops cuu's LF-combine (nieldk's
+ * nfc_14a sets g_is_tag_emulating = field only), and nfc_tag_15_image_command
+ * (HF15_SET/GET_IMAGE) is deferred -- it needs STATUS_BUSY, which nieldk lacks. */
 #include "nfc_15.h"
 #include "nfcv_radio.h"
 #include "tag_persistence.h"
@@ -20,7 +25,7 @@ static unsigned image_blocks(tag_specific_type_t type) {
 static void update_field(bool present) {
     CRITICAL_REGION_ENTER();
     bool was_emulating = g_is_tag_emulating;
-    g_is_tag_emulating = present || lf_tag_125khz_is_emulating();
+    g_is_tag_emulating = present;  /* nieldk: HF field only (matches nfc_14a) */
     if (present && (!field_active || !was_emulating)) sleep_timer_stop();
     else if (!present && field_active) sleep_timer_start(SLEEP_DELAY_MS_FIELD_NFC_LOST);
     field_active = present;
@@ -81,28 +86,7 @@ void nfc_tag_15_poll(void) {
     update_field(nfcv_radio_field_present());
 }
 
-uint16_t nfc_tag_15_image_command(bool write, uint16_t length, const uint8_t *data,
-                                  uint8_t *output, uint16_t *output_length) {
-    *output_length = 0;
-    tag_slot_specific_type_t types;
-    tag_emulation_get_specific_types_by_slot(tag_emulation_get_slot(), &types);
-    unsigned blocks = image_blocks(types.tag_hf);
-    if (!blocks || !loaded) return STATUS_INVALID_SLOT_TYPE;
-    if (length != (write ? NFCV_IMAGE_SIZE(blocks) : 0) ||
-            (write && !nfcv_image_valid(data, types.tag_hf == TAG_TYPE_SLIX_L)))
-        return STATUS_PAR_ERR;
-    tag_data_buffer_t *buffer = get_buffer_by_tag_type(types.tag_hf);
-    if (!buffer) return STATUS_INVALID_SLOT_TYPE;
-    if (write) {
-        if (nfcv_radio_field_present()) return STATUS_BUSY;
-        bool resume = sensing;
-        nfc_tag_15_sense_switch(false);
-        memcpy(buffer->buffer, data, NFCV_IMAGE_SIZE(blocks));
-        nfc_tag_15_load(types.tag_hf, buffer);
-        if (resume) nfc_tag_15_sense_switch(true);
-    } else {
-        nfcv_session_save(output);
-        *output_length = NFCV_IMAGE_SIZE(blocks);
-    }
-    return STATUS_SUCCESS;
-}
+/* nfc_tag_15_image_command (HF15_SET/GET_IMAGE) deferred: cuu's version uses
+ * STATUS_BUSY + get_buffer_by_tag_type, which this tree doesn't expose. The
+ * emulated tag runs off its factory/slot image; a live image-swap command is a
+ * follow-up. */

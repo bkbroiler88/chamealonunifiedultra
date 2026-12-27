@@ -111,6 +111,10 @@ typedef enum {
     TAG_TYPE_DESFIRE_EV3_4K,
     TAG_TYPE_DESFIRE_EV3_8K,
 
+    // ISO15693 / NFC-V          1500  (ported from SecLabz/cuu; behind CONFIG_ENABLE_HF15)
+    TAG_TYPE_SLIX_L = 1500,
+    TAG_TYPE_SLIX,
+
     // ST25TA series             2000
     TAG_TYPE_ST25TA = 2000,
 

@@ -14,6 +14,9 @@
 #include "nfc_st25tb.h"
 #include "st25tb/model.h"
 #endif
+#if CONFIG_ENABLE_HF15
+#include "nfc_15.h"
+#endif
 #if defined(PROJECT_DESFIRE_EMULATION)
 #include "nfc_mfplus.h"
 #endif
@@ -142,6 +145,10 @@ static tag_base_handler_map_t tag_base_map[] = {
     {TAG_SENSE_HF, TAG_TYPE_SEOS,        nfc_tag_seos_data_loadcb,     nfc_tag_seos_data_savecb,     nfc_tag_seos_data_factory,     &m_tag_data_hf},
 #if CONFIG_ENABLE_ST25TB_EMULATE
     {TAG_SENSE_HF, TAG_TYPE_ST25TB512_AT, nfc_st25tb_data_loadcb,      nfc_st25tb_data_savecb,       nfc_st25tb_data_factory,       &m_tag_data_hf},
+#endif
+#if CONFIG_ENABLE_HF15
+    {TAG_SENSE_HF, TAG_TYPE_SLIX_L,      nfc_tag_15_load,              nfc_tag_15_save,              nfc_tag_15_factory,            &m_tag_data_hf},
+    {TAG_SENSE_HF, TAG_TYPE_SLIX,        nfc_tag_15_load,              nfc_tag_15_save,              nfc_tag_15_factory,            &m_tag_data_hf},
 #endif
     {TAG_SENSE_HF, TAG_TYPE_ST25TA,      nfc_tag_st25ta_data_loadcb,   nfc_tag_st25ta_data_savecb,   nfc_tag_st25ta_data_factory,   &m_tag_data_hf},
 #if defined(PROJECT_DESFIRE_EMULATION)
@@ -443,6 +450,21 @@ static bool st25tb_slot_usable(uint8_t slot) {
 static void tag_emulation_sense_switch_all(bool enable) {
     uint8_t slot = tag_emulation_get_slot();
     // NRF_LOG_INFO("Slot %d tag type hf %d, lf %d", slot, slotConfig.slots[slot].tag_hf, slotConfig.slots[slot].tag_lf);
+    bool hf15_active = false;
+#if CONFIG_ENABLE_HF15
+    // NFC-V (ISO15693) drives the NFCT peripheral in a raw mode via nfcv_radio;
+    // route it here parallel to 14A/ST25TB (see nfc_15.c), turning the others off.
+    if (slotConfig.slots[slot].tag_hf == TAG_TYPE_SLIX_L ||
+        slotConfig.slots[slot].tag_hf == TAG_TYPE_SLIX) {
+        hf15_active = true;
+        nfc_tag_14a_sense_switch(false);
+#if CONFIG_ENABLE_ST25TB_EMULATE
+        nfc_st25tb_sense_switch(false);
+#endif
+        nfc_tag_15_sense_switch(enable && slotConfig.slots[slot].enabled_hf);
+    }
+#endif
+    if (!hf15_active) {
 #if CONFIG_ENABLE_ST25TB_EMULATE
     if (slotConfig.slots[slot].tag_hf == TAG_TYPE_ST25TB512_AT) {
         nfc_tag_14a_sense_switch(false);
@@ -461,6 +483,7 @@ static void tag_emulation_sense_switch_all(bool enable) {
         nfc_tag_14a_sense_switch(false);
     }
 #endif
+    }  /* !hf15_active */
     if (enable && (slotConfig.slots[slot].enabled_lf) && (slotConfig.slots[slot].tag_lf != TAG_TYPE_UNDEFINED)) {
         lf_tag_125khz_sense_switch(true);
     } else {

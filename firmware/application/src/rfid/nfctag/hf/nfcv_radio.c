@@ -14,6 +14,14 @@
 #include "iso15693/timing.h"
 #include "iso15693/ppm.h"
 #include "iso15693/waveform.h"
+
+/* nieldk adaptation: cuu's usb_work_pending()/ble_slave_rf_only() don't exist in
+ * this tree. usb_work_pending -> is_usb_working() (yield the RF when USB is live);
+ * ble_slave_rf_only has no equivalent (no BLE "RF-only" mode here) -> false, so
+ * NFC-V discovery proceeds whenever no field is present. */
+#define usb_work_pending()  is_usb_working()
+#define ble_slave_rf_only() (false)
+
 static bool enabled;
 static uint32_t window_end;
 extern volatile bool g_is_ble_connected;
