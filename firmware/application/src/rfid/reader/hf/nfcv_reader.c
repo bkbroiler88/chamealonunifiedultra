@@ -152,7 +152,9 @@ uint16_t nfcv_reader_command(uint16_t command, const uint8_t *data,
         }
         if (status || received != count * width + 3 || reply[0]) {
             output[3] = status ? status : STATUS_HF_ERR_STAT;
-            if (status == STATUS_BUSY) output[2] = 2;
+            /* cuu marked a SoftDevice RF-timeslot-contention STATUS_BUSY as a
+             * deadline result; nieldk's hf_radio_exchange never surfaces BUSY,
+             * so that case cannot arise here and the mapping line is dropped. */
             if (!status && received >= 4 && (reply[0] & 1)) output[19] = reply[1];
             break;
         }
