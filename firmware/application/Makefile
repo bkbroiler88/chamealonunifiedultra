@@ -80,6 +80,7 @@ STANDALONE_ZB_TX           ?= 0   # disabled by default (transmit a raw 802.15.4
 LF_IA_DEBUG                ?= 0   # disabled by default (interactive LF engine's trace ring + envelope capture, ~10KB RAM; bring-up only)
 ENABLE_HF14B_SCAN          ?= 1   # enabled by default (hf 14b scan + hf st25tb scan, share one ISO14443-B physical layer); set 0 to free flash when combining GDB_GATEWAY+USB_NET
 ENABLE_HF15                ?= 0   # disabled by default (ISO15693/NFC-V reader port; shares nfcb_reader.c SDR -> requires ENABLE_HF14B_SCAN=1)
+ENABLE_ICLASS              ?= 0   # disabled by default (iCLASS/Picopass reader; CSN read. Shares the HF15 RC522-SDR transport -> requires ENABLE_HF15=1)
 ENABLE_ST25TB_EMULATE      ?= 0   # disabled by default (ST25TB tag emulation port; ~12KB flash)
 ST25TB_REPAIR              ?= 0   # CRC repair of damaged reader requests; +~10KB flash
                                   # REAL ULTRA HARDWARE ONLY. The field-presence poll in nfc_st25tb_radio.c
@@ -106,6 +107,7 @@ CFLAGS += -DCONFIG_USB_MSC_DATA=$(USB_MSC_DATA)
 CFLAGS += -DCONFIG_FLASHER=$(FLASHER)
 CFLAGS += -DCONFIG_ENABLE_HF14B_SCAN=$(ENABLE_HF14B_SCAN)
 CFLAGS += -DCONFIG_ENABLE_HF15=$(ENABLE_HF15)
+CFLAGS += -DCONFIG_ENABLE_ICLASS=$(ENABLE_ICLASS)
 CFLAGS += -DCONFIG_ENABLE_ST25TB_EMULATE=$(ENABLE_ST25TB_EMULATE)
 CFLAGS += -DCONFIG_ST25TB_REPAIR=$(ST25TB_REPAIR)
 CFLAGS += -DCONFIG_STANDALONE_U2F=$(STANDALONE_U2F)
@@ -645,6 +647,17 @@ ifeq ($(strip $(ENABLE_HF15)),1)
   ifneq ($(strip $(ENABLE_ST25TB_EMULATE)),1)
     SRC_FILES += $(PROJ_DIR)/utils/rf_timeslot.c
   endif
+endif
+# iCLASS / Picopass reader (CSN read). Rides the HF15 RC522-SDR transport
+# (nfcv_reader_encode + nfcv_pcd_capture + the new nfcv_reader_decode_iq_crc),
+# so it requires ENABLE_HF15=1; adds only the iCLASS CRC + the command layer.
+ifeq ($(strip $(ENABLE_ICLASS)),1)
+  ifneq ($(strip $(ENABLE_HF15)),1)
+    $(error ENABLE_ICLASS=1 requires ENABLE_HF15=1 -- it shares the NFC-V RC522-SDR transport)
+  endif
+  SRC_FILES +=\
+    $(PROJ_DIR)/rfid/iso15693/iclass_crc.c \
+    $(PROJ_DIR)/rfid/reader/hf/iclass_reader.c
 endif
 # ST25TB emulation shares only the ISO15693 CRC (now inlined), not the 14B
 # reader, so it builds independently of ENABLE_HF14B_SCAN.

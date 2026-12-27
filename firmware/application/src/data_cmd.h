@@ -179,6 +179,9 @@
 #define DATA_CMD_HF15_SECURITY                    (2309)  /* GET MULTIPLE BLOCK SECURITY STATUS (cuu) */
 #define DATA_CMD_HF15_RAW                         (2314)  /* batch of raw ISO15693 frames over one field (cuu) */
 
+// --- iCLASS / Picopass reader (unified-new; behind CONFIG_ENABLE_ICLASS, requires ENABLE_HF15 transport) ---
+#define DATA_CMD_ICLASS_READ_CSN                  (2315)  /* ACTALL->IDENTIFY->SELECT->READ blk0 -> 8-byte CSN (unified) */
+
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)
 

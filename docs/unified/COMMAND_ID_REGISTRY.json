@@ -1,17 +1,18 @@
 {
   "meta": {
-    "generated": "2026-12-27T02:52:46Z",
+    "generated": "2026-12-27T22:53:48Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 274,
+      "nieldk": 281,
       "cuu": 198,
-      "registry_total": 301
+      "registry_total": 302
     }
   },
   "profiles": {
     "base": "Shared trunk (RRG) + nieldk core. Always built.",
     "hf15": "ISO15693 / NFC-V (cuu): inventory, block r/w, dump, security, SLIX, raw, images, live sniff. Makefile: ENABLE_HF15.",
+    "iclass": "iCLASS / Picopass reader (unified-new; neither fork has it). CSN read now; config/e-purse/auth/credential later. Rides the HF15 RC522-SDR transport. Makefile: ENABLE_ICLASS (requires ENABLE_HF15).",
     "st25tb_full": "ST25TB block read/write + tear-off attack (cuu). Extends nieldk's existing read-only ST25TB_SCAN. Makefile: ENABLE_ST25TB_BLOCK, ST25TB_TEAROFF.",
     "mf1_autopwn": "cuu's deep MIFARE Classic autopwn (darkside-step, magic-probe, collect/capture, read-sector, batch, inspect) + Type2. Makefile: ENABLE_MF1_AUTOPWN.",
     "nfc_sniff": "Live HF14A/HF15 sniffing (cuu). Makefile: ENABLE_HF_SNIFF_LIVE.",
@@ -1058,6 +1059,33 @@
       "notes": ""
     },
     {
+      "symbol": "DATA_CMD_HF15_INVENTORY",
+      "id": 2300,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_GET_SYSTEM_INFO",
+      "id": 2301,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_READ_BLOCK",
+      "id": 2302,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
       "symbol": "DATA_CMD_ST25TB_INFO",
       "id": 2305,
       "range": "hf_reader",
@@ -1085,6 +1113,24 @@
       "notes": ""
     },
     {
+      "symbol": "DATA_CMD_HF15_DUMP",
+      "id": 2308,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_SECURITY",
+      "id": 2309,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
       "symbol": "DATA_CMD_ST25TB_TEAROFF",
       "id": 2310,
       "range": "hf_reader",
@@ -1100,6 +1146,24 @@
       "origin": "cuu",
       "status": "ported",
       "profile": "st25tb_full",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_RAW",
+      "id": 2314,
+      "range": "hf_reader",
+      "origin": "trunk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ICLASS_READ_CSN",
+      "id": 2315,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "iclass",
       "notes": ""
     },
     {
@@ -2628,51 +2692,6 @@
       "notes": ""
     },
     {
-      "symbol": "DATA_CMD_HF15_INVENTORY",
-      "id": 2300,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_GET_SYSTEM_INFO",
-      "id": 2301,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_READ_BLOCK",
-      "id": 2302,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_DUMP",
-      "id": 2308,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_SECURITY",
-      "id": 2309,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
       "symbol": "DATA_CMD_SLIX_PRIVACY_SCAN",
       "id": 2312,
       "range": "hf_reader",
@@ -2684,15 +2703,6 @@
     {
       "symbol": "DATA_CMD_HF15_WRITE_BLOCK",
       "id": 2313,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_RAW",
-      "id": 2314,
       "range": "hf_reader",
       "origin": "cuu",
       "status": "planned",

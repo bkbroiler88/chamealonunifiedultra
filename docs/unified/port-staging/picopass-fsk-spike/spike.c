@@ -61,6 +61,20 @@ static void test_crc(void) {
     const uint8_t check[9] = { '1','2','3','4','5','6','7','8','9' };
     printf("        check(\"123456789\") = 0x%04X  (RevEng CRC-16/ICLASS model)\n",
            crc16_iclass(check, 9));
+
+    /* 1e. REAL Proxmark vectors: hardcoded reader frames in armsrc/iclass.c carry
+     * precomputed CRCs over the block byte -> independent known-answer tests. */
+    struct { uint8_t blk, lo, hi; } kat[] = {
+        { 0x00, 0x73, 0x33 }, /* identify / read blk0 */
+        { 0x01, 0xfa, 0x22 }, /* read_conf  (block 1) */
+        { 0x05, 0xde, 0x64 }, /* read_aia   (block 5) */
+    };
+    int kat_ok = 1;
+    for (unsigned i = 0; i < sizeof kat / sizeof kat[0]; i++) {
+        uint16_t c = crc16_iclass(&kat[i].blk, 1);
+        if ((c & 0xff) != kat[i].lo || ((c >> 8) & 0xff) != kat[i].hi) kat_ok = 0;
+    }
+    CHECK(kat_ok, "matches real Proxmark iclass.c hardcoded CRCs (blk 0/1/5)");
 }
 
 /* --------------------------------------------------------------------------

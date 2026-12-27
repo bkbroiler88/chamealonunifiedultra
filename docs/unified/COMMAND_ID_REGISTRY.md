@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-27T02:52:46Z`
+- Generated: `2026-12-27T22:53:48Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **274** · cuu commands: **198** · registry entries: **301**
+- nieldk commands: **281** · cuu commands: **198** · registry entries: **302**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -36,6 +36,7 @@ renumbered (table below).
 
 - **`base`** — Shared trunk (RRG) + nieldk core. Always built.
 - **`hf15`** — ISO15693 / NFC-V (cuu): inventory, block r/w, dump, security, SLIX, raw, images, live sniff. Makefile: ENABLE_HF15.
+- **`iclass`** — iCLASS / Picopass reader (unified-new; neither fork has it). CSN read now; config/e-purse/auth/credential later. Rides the HF15 RC522-SDR transport. Makefile: ENABLE_ICLASS (requires ENABLE_HF15).
 - **`st25tb_full`** — ST25TB block read/write + tear-off attack (cuu). Extends nieldk's existing read-only ST25TB_SCAN. Makefile: ENABLE_ST25TB_BLOCK, ST25TB_TEAROFF.
 - **`mf1_autopwn`** — cuu's deep MIFARE Classic autopwn (darkside-step, magic-probe, collect/capture, read-sector, batch, inspect) + Type2. Makefile: ENABLE_MF1_AUTOPWN.
 - **`nfc_sniff`** — Live HF14A/HF15 sniffing (cuu). Makefile: ENABLE_HF_SNIFF_LIVE.
@@ -188,19 +189,20 @@ renumbered (table below).
 | 2101 | `DATA_CMD_HF14A_SET_FIELD_OFF` | trunk | active | base |  |
 | 2200 | `DATA_CMD_HF14A_GET_CONFIG` | trunk | active | base |  |
 | 2201 | `DATA_CMD_HF14A_SET_CONFIG` | trunk | active | base |  |
-| 2300 | `DATA_CMD_HF15_INVENTORY` | cuu | planned | hf15 |  |
-| 2301 | `DATA_CMD_HF15_GET_SYSTEM_INFO` | cuu | planned | hf15 |  |
-| 2302 | `DATA_CMD_HF15_READ_BLOCK` | cuu | planned | hf15 |  |
+| 2300 | `DATA_CMD_HF15_INVENTORY` | trunk | active | hf15 |  |
+| 2301 | `DATA_CMD_HF15_GET_SYSTEM_INFO` | trunk | active | hf15 |  |
+| 2302 | `DATA_CMD_HF15_READ_BLOCK` | trunk | active | hf15 |  |
 | 2305 | `DATA_CMD_ST25TB_INFO` | cuu | ported | st25tb_full |  |
 | 2306 | `DATA_CMD_ST25TB_READ_BLOCK` | cuu | ported | st25tb_full |  |
 | 2307 | `DATA_CMD_ST25TB_DUMP` | cuu | ported | st25tb_full |  |
-| 2308 | `DATA_CMD_HF15_DUMP` | cuu | planned | hf15 |  |
-| 2309 | `DATA_CMD_HF15_SECURITY` | cuu | planned | hf15 |  |
+| 2308 | `DATA_CMD_HF15_DUMP` | trunk | active | hf15 |  |
+| 2309 | `DATA_CMD_HF15_SECURITY` | trunk | active | hf15 |  |
 | 2310 | `DATA_CMD_ST25TB_TEAROFF` | cuu | ported | st25tb_full |  |
 | 2311 | `DATA_CMD_ST25TB_WRITE_BLOCK` | cuu | ported | st25tb_full |  |
 | 2312 | `DATA_CMD_SLIX_PRIVACY_SCAN` | cuu | planned | hf15 |  |
 | 2313 | `DATA_CMD_HF15_WRITE_BLOCK` | cuu | planned | hf15 |  |
-| 2314 | `DATA_CMD_HF15_RAW` | cuu | planned | hf15 |  |
+| 2314 | `DATA_CMD_HF15_RAW` | trunk | active | hf15 |  |
+| 2315 | `DATA_CMD_ICLASS_READ_CSN` | nieldk | active | iclass |  |
 
 ### lf_reader
 

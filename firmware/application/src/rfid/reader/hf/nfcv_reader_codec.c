@@ -65,8 +65,8 @@ size_t nfcv_reader_decode_iq(const uint8_t *samples, size_t count, uint8_t *fram
     return nfcv_reader_decode_iq_checked(samples, count, frame, capacity, offset, NULL);
 }
 
-size_t nfcv_reader_decode_iq_checked(const uint8_t *samples, size_t count, uint8_t *frame,
-        size_t capacity, unsigned *offset, bool *crc_error) {
+static size_t decode_impl(const uint8_t *samples, size_t count, uint8_t *frame,
+        size_t capacity, unsigned *offset, bool *crc_error, nfcv_crc_check_fn check) {
     if (!samples || !frame || !offset || count > NFCV_READER_IQ_SAMPLES ||
             count / 2 < half_sample(64) ||
             capacity < 3 || capacity > NFCV_READER_MAX_FRAME)
@@ -125,7 +125,7 @@ size_t nfcv_reader_decode_iq_checked(const uint8_t *samples, size_t count, uint8
                     break;
                 frame[length++] = value;
                 if (length >= 3 && pattern(pos, half, 0xb8)) {
-                    if (iso15693_check_crc(frame, length)) {
+                    if (check(frame, length)) {
                         *offset = pos * 2;
                         return length;
                     }
@@ -136,4 +136,14 @@ size_t nfcv_reader_decode_iq_checked(const uint8_t *samples, size_t count, uint8
         }
     }
     return 0;
+}
+
+size_t nfcv_reader_decode_iq_checked(const uint8_t *samples, size_t count, uint8_t *frame,
+        size_t capacity, unsigned *offset, bool *crc_error) {
+    return decode_impl(samples, count, frame, capacity, offset, crc_error, iso15693_check_crc);
+}
+
+size_t nfcv_reader_decode_iq_crc(const uint8_t *samples, size_t count, uint8_t *frame,
+        size_t capacity, unsigned *offset, bool *crc_error, nfcv_crc_check_fn check) {
+    return decode_impl(samples, count, frame, capacity, offset, crc_error, check);
 }

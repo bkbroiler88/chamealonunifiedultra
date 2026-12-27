@@ -103,6 +103,8 @@ PROFILE = {
     "MF1_BLOCK0_SET":"mf1_autopwn","MF1_MAINTENANCE":"mf1_autopwn","MF1_INSPECT":"mf1_autopwn",
     "MF1_UID_SPECIAL":"mf1_autopwn","MF1_BATCH":"mf1_autopwn","MF1_COLLECT_CANCELLABLE":"mf1_autopwn",
     "NFCA_WRITE_USER_UNIT":"mf1_autopwn","TYPE2_READ":"mf1_autopwn","TYPE2_AUTH_READ":"mf1_autopwn",
+    # iCLASS / Picopass reader (unified-new; not in either fork)
+    "ICLASS_READ_CSN":"iclass",
     # sniffing
     "HF14A_SNIFF_LIVE":"nfc_sniff",
     # cuu DESFire reader (distinct from nieldk's 6012/6013 path) + images
@@ -254,6 +256,7 @@ def build(nieldk_path, cuu_path):
 PROFILE_DEFS = {
     "base":          "Shared trunk (RRG) + nieldk core. Always built.",
     "hf15":          "ISO15693 / NFC-V (cuu): inventory, block r/w, dump, security, SLIX, raw, images, live sniff. Makefile: ENABLE_HF15.",
+    "iclass":        "iCLASS / Picopass reader (unified-new; neither fork has it). CSN read now; config/e-purse/auth/credential later. Rides the HF15 RC522-SDR transport. Makefile: ENABLE_ICLASS (requires ENABLE_HF15).",
     "st25tb_full":   "ST25TB block read/write + tear-off attack (cuu). Extends nieldk's existing read-only ST25TB_SCAN. Makefile: ENABLE_ST25TB_BLOCK, ST25TB_TEAROFF.",
     "mf1_autopwn":   "cuu's deep MIFARE Classic autopwn (darkside-step, magic-probe, collect/capture, read-sector, batch, inspect) + Type2. Makefile: ENABLE_MF1_AUTOPWN.",
     "nfc_sniff":     "Live HF14A/HF15 sniffing (cuu). Makefile: ENABLE_HF_SNIFF_LIVE.",

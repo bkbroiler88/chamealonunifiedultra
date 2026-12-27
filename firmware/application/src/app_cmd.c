@@ -50,6 +50,10 @@
 #include "nfcv_reader.h"
 #include "hf_radio.h"
 #endif
+#if CONFIG_ENABLE_ICLASS
+#include "iclass_reader.h"
+#include "hf_radio.h"
+#endif
 #if CONFIG_ENABLE_HF14B_SCAN
 #include "nfcb_reader.h"
 #include "nfc_14b_4.h"
@@ -1490,6 +1494,29 @@ static data_frame_tx_t *cmd_processor_hf15_raw(uint16_t cmd, uint16_t status, ui
     uint16_t size = 0;
     bool complete = false;
     status = nfcv_raw(length, data, output, &size, &complete);
+    hf_radio_close();
+    return data_frame_make(cmd, status, size, output);
+}
+#endif
+
+#if CONFIG_ENABLE_ICLASS
+// iCLASS / Picopass reader (behind CONFIG_ENABLE_ICLASS; requires ENABLE_HF15 for
+// the shared RC522-SDR NFC-V transport). Reads the card serial number via
+// ACTALL->IDENTIFY->SELECT->READ block0. Reply: [flags, CSN[8]] (flags bit0 =
+// SELECT ok, bit1 = block0 read matched). Brings the SDR frontend up itself.
+static data_frame_tx_t *cmd_processor_iclass_read_csn(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    (void)length;
+    (void)data;
+    if (get_device_mode() != DEVICE_MODE_READER) {
+        return data_frame_make(cmd, STATUS_DEVICE_MODE_ERROR, 0, NULL);
+    }
+    if (!hf_radio_open()) {
+        hf_radio_close();
+        return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
+    }
+    uint8_t output[16];
+    uint16_t size = 0;
+    status = iclass_reader_read_csn(output, &size);
     hf_radio_close();
     return data_frame_make(cmd, status, size, output);
 }
@@ -6031,6 +6058,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_HF15_SECURITY,                NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_DUMP,                    NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_RAW,                     NULL,                        cmd_processor_hf15_raw,                      NULL                   },
+#endif
+#if CONFIG_ENABLE_ICLASS
+    {    DATA_CMD_ICLASS_READ_CSN,              NULL,                        cmd_processor_iclass_read_csn,               NULL                   },
 #endif
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },

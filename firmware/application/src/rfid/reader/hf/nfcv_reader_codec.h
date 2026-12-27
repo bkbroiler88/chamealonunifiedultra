@@ -13,3 +13,11 @@ size_t nfcv_reader_decode_iq(const uint8_t *samples, size_t count, uint8_t *fram
                              size_t capacity, unsigned *offset);
 size_t nfcv_reader_decode_iq_checked(const uint8_t *samples, size_t count, uint8_t *frame,
     size_t capacity, unsigned *offset, bool *crc_error);
+
+/* CRC validator: true when the first `len` bytes (payload + trailing CRC) form a
+ * valid frame. The single-subcarrier fc/32 demod (SOF 0x1D/EOF 0xB8) is shared
+ * between ISO15693 and iCLASS/Picopass, which differ only in CRC (init 0x4807);
+ * this lets the iCLASS reader reuse the exact demod with its own CRC. */
+typedef bool (*nfcv_crc_check_fn)(const uint8_t *data, uint16_t len);
+size_t nfcv_reader_decode_iq_crc(const uint8_t *samples, size_t count, uint8_t *frame,
+    size_t capacity, unsigned *offset, bool *crc_error, nfcv_crc_check_fn check);
