@@ -1449,6 +1449,93 @@ static data_frame_tx_t *cmd_processor_mf1_maintenance(uint16_t cmd, uint16_t sta
     return data_frame_make(cmd, status, output_length, output);
 }
 
+// Native MF1_BATCH (2042): batches per-entry key-check (mode 0) or sector-read
+// (mode 1) over a SINGLE held RF field -- one before/after_hf_reader_run for the
+// whole run, saving N field resets and N host round-trips. Reimplemented on
+// nieldk's self-selecting auth_key_use_522_hw + pcd_14a_reader_mf1_read, so it
+// imports NEITHER cuu's classic_batch.c NOR the nfca_session/mux it rode on.
+// Wire (request): v1=1, mode(0/1), uidlen(4/7/10), uid[uidlen], count, then
+//   count x [block(mode0)/sector(mode1), keytype 0x60/0x61, key[6]].
+// Reply: v1, mode, count, then per entry [status BE16, rlen BE16, result[rlen]]
+//   (mode 0 rlen=0, status is the auth result; mode 1 result = sector blocks).
+#define MF1_BATCH_MAX_ENTRIES 8u
+#define MF1_BATCH_MAX_OUT     512u
+static data_frame_tx_t *cmd_processor_mf1_batch(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (length < 8 || data[0] != 1 || data[1] > 1 ||
+        (data[2] != 4 && data[2] != 7 && data[2] != 10)) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    uint8_t mode = data[1];
+    uint8_t uidlen = data[2];
+    unsigned head = 4u + uidlen;
+    if (length < head) return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    unsigned count = data[head - 1];
+    if (!count || count > MF1_BATCH_MAX_ENTRIES || length != head + count * 8u) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    // Validate entries and bound the reply before touching the field.
+    size_t required = 3;
+    for (unsigned i = 0; i < count; i++) {
+        const uint8_t *entry = data + head + 8u * i;
+        if (entry[1] != 0x60 && entry[1] != 0x61) {
+            return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+        }
+        if (mode == 1) {
+            if (entry[0] >= 40) return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+            required += 4u + (entry[0] < 32 ? 4u : 16u) * 16u;
+        } else {
+            required += 4u;  // status only, no data
+        }
+    }
+    if (required > MF1_BATCH_MAX_OUT) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+
+    // Confirm the intended tag is on the field (auth re-selects per entry too).
+    picc_14a_tag_t tag;
+    status = pcd_14a_reader_scan_auto(&tag);
+    if (status != STATUS_HF_TAG_OK) return data_frame_make(cmd, status, 0, NULL);
+    if (tag.uid_len != uidlen || memcmp(tag.uid, data + 3, uidlen)) {
+        return data_frame_make(cmd, STATUS_HF_TAG_NO, 0, NULL);
+    }
+
+    uint8_t out[MF1_BATCH_MAX_OUT];
+    out[0] = 1; out[1] = mode; out[2] = (uint8_t)count;
+    unsigned off = 3;
+    for (unsigned i = 0; i < count; i++) {
+        const uint8_t *entry = data + head + 8u * i;
+        unsigned hdr = off;         // reserve [status BE16, rlen BE16]
+        off += 4;
+        uint16_t rlen = 0;
+        uint16_t st;
+        if (mode == 1) {
+            uint8_t sector = entry[0];
+            uint8_t first_block = sector < 32 ? sector * 4 : 128 + (sector - 32) * 16;
+            uint8_t blocks = sector < 32 ? 4 : 16;
+            st = STATUS_HF_TAG_OK;
+            for (uint8_t b = 0; b < blocks; b++) {
+                uint8_t blk = first_block + b;
+                st = auth_key_use_522_hw(blk, entry[1], (uint8_t *)entry + 2);
+                if (st != STATUS_HF_TAG_OK) break;
+                st = pcd_14a_reader_mf1_read(blk, out + off + rlen);
+                if (st != STATUS_HF_TAG_OK) break;
+                rlen += 16;
+            }
+        } else {
+            st = auth_key_use_522_hw(entry[0], entry[1], (uint8_t *)entry + 2);
+        }
+        out[hdr]     = st >> 8;   out[hdr + 1] = st & 0xff;
+        out[hdr + 2] = rlen >> 8; out[hdr + 3] = rlen & 0xff;
+        off += rlen;
+        // A lost/absent tag (not a mere auth fail) ends the batch; record how far.
+        if (st != STATUS_HF_TAG_OK && st != STATUS_MF_ERR_AUTH) {
+            out[2] = (uint8_t)(i + 1);
+            break;
+        }
+    }
+    return data_frame_make(cmd, STATUS_HF_TAG_OK, off, out);
+}
+
 static data_frame_tx_t *cmd_processor_mf1_write_one_block(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
     typedef struct {
         uint8_t type;
@@ -5890,6 +5977,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_MF1_UID_SPECIAL,              before_hf_reader_run,        cmd_processor_mf1_uid_special,               after_hf_reader_run    },
     {    DATA_CMD_NFCA_WRITE_USER_UNIT,         before_hf_reader_run,        cmd_processor_nfca_write_user_unit,          after_hf_reader_run    },
     {    DATA_CMD_MF1_MAINTENANCE,              before_hf_reader_run,        cmd_processor_mf1_maintenance,               after_hf_reader_run    },
+    {    DATA_CMD_MF1_BATCH,                    before_hf_reader_run,        cmd_processor_mf1_batch,                     after_hf_reader_run    },
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_READ,                 before_hf_reader_run,        cmd_processor_mf0_ulc_read,                  after_hf_reader_run    },

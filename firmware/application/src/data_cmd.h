@@ -165,6 +165,7 @@
 #define DATA_CMD_MF1_MAINTENANCE                  (2039)  /* magic-card maintenance: inspect/check/write (cuu 2039, free here) */
 #define DATA_CMD_MF1_UID_SPECIAL                  (2041)  /* gen1b/gen3/gen4/GDM/super UID write+verify (cuu 2041, free here) */
 #define DATA_CMD_NFCA_WRITE_USER_UNIT             (2049)  /* one preflight-guarded Classic-block / Type-2-page write (cuu 2030 -> 2049) */
+#define DATA_CMD_MF1_BATCH                        (2042)  /* native batched per-entry key-check / sector-read over one held field (cuu 2042, reimpl) */
 
 // --- cuu Type-2 (NTAG / MIFARE Ultralight) reads (self-contained modules) ---
 #define DATA_CMD_TYPE2_READ                       (2028)  /* NTAG/UL read: version/4-page/signature/counter/tearing/FAST_READ (cuu) */

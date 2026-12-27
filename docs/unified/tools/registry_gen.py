@@ -76,6 +76,7 @@ PORTED_FROM_CUU = {
     "MF1_UID_SPECIAL",   # cuu mf1_uid.c module, cuu id 2041 (free here)
     "MF1_MAINTENANCE",   # cuu nfca_commands.c carve into mf1_magic_write.c, cuu id 2039 (free here)
     "NFCA_WRITE_USER_UNIT",  # cuu nfca_commands.c carve, renumbered 2030 -> 2049
+    "MF1_BATCH",         # reimplemented NATIVELY at cuu id 2042 (no classic_batch.c / nfca_session / mux)
 }
 
 # cuu commands NOT ported: a nieldk-canonical equivalent already exists.

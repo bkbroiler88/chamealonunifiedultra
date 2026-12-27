@@ -103,6 +103,7 @@ link time.
 | MF1 HW-verified (real card) | **4/6** — READ_SECTOR (all 16 sectors), INSPECT, MAGIC_PROBE (correct not-magic), TRAILER_SET (real write+restore, verified) on a real MFC-1K fob. UID_SET/BLOCK0_SET pending a magic card |
 | Type-2 (NTAG/Ultralight) ports | **2 ported** — TYPE2_READ (type2_commands.c module) + TYPE2_AUTH_READ (carved type2_auth.c), +1.4 KB flash / 0 RAM. **TYPE2_READ HW-verified** on the clone (fc08f281) vs a real NTAG215: GET_VERSION, READ (UID/lock/CC/NDEF pages), 32-byte SIGNATURE all correct; CHECK_TEARING cleanly surfaces the tag NAK. TYPE2_AUTH_READ needs a password-protected tag to exercise |
 | Remaining non-RF cuu ports | **3 landed, compile-clean** — MF1_UID_SPECIAL (2041, carved mf1_uid.c module), NFCA_WRITE_USER_UNIT (2030→2049) + MF1_MAINTENANCE (2039), both carved into mf1_magic_write.c reusing its guards + the exposed type2_auth helpers + a new `pcd_14a_reader_magic_unlock()` primitive. +5.3 KB flash / 0 RAM. Write modes DESTRUCTIVE + HW-unverified |
+| Entangled MF1 family | **MF1_BATCH (2042) only — reimplemented natively** (batched key-check / sector-read over one held RF field, on auth_key_use_522_hw + MF1_READ_SECTOR; no classic_batch.c / nfca_session / mux). +432 B flash / 0 RAM. The other three (DARKSIDE_STEP, COLLECT_OBSERVATIONS/_CANCELLABLE, CAPTURE_SESSION) are **NOT ported**: nieldk already has native one-shot DARKSIDE/NESTED/HARDNESTED/CHECK_KEYS attacks, so they would only add cuu's parallel session subsystem for duplicate capability |
 
 ### Phase 0 — toolchain (resolved) + trunk build
 

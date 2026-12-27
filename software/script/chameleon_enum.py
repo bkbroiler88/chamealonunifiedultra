@@ -127,6 +127,7 @@ class Command(enum.IntEnum):
     MF1_MAINTENANCE = 2039      # ported from cuu (magic maintenance inspect/check/write; free in nieldk)
     MF1_UID_SPECIAL = 2041      # ported from cuu (gen1b/3/4/GDM/super UID write+verify; free in nieldk)
     NFCA_WRITE_USER_UNIT = 2049  # ported from cuu (cuu id 2030 collided with nieldk HF14B_4_EMRTD_PACE; renumbered)
+    MF1_BATCH = 2042             # reimplemented natively (cuu id free); batched key-check/sector-read over one held field
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020
