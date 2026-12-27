@@ -124,6 +124,9 @@ class Command(enum.IntEnum):
     MF1_BLOCK0_SET = 2038   # ported from cuu (free in nieldk; keeps cuu id)
     TYPE2_READ = 2028       # ported from cuu (NTAG/UL read; free in nieldk)
     TYPE2_AUTH_READ = 2031  # ported from cuu (NTAG/UL authenticated read; free in nieldk)
+    MF1_MAINTENANCE = 2039      # ported from cuu (magic maintenance inspect/check/write; free in nieldk)
+    MF1_UID_SPECIAL = 2041      # ported from cuu (gen1b/3/4/GDM/super UID write+verify; free in nieldk)
+    NFCA_WRITE_USER_UNIT = 2049  # ported from cuu (cuu id 2030 collided with nieldk HF14B_4_EMRTD_PACE; renumbered)
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020

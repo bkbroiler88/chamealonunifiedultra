@@ -43,6 +43,7 @@
 #include "rc522.h"
 #include "mf1_magic.h"
 #include "mf1_magic_write.h"
+#include "mf1_uid.h"
 #include "type2_commands.h"
 #include "type2_auth.h"
 #if CONFIG_ENABLE_HF14B_SCAN
@@ -1416,6 +1417,35 @@ static data_frame_tx_t *cmd_processor_type2_auth_read(uint16_t cmd, uint16_t sta
     uint8_t output[16];
     uint16_t output_length = 0;
     status = mf0_type2_auth_read(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+// Magic-card UID write+verify for non-gen1a methods (gen1b/gen3/gen4/GDM/super),
+// ported from cuu's self-contained rfid/reader/hf/mf1_uid.c -- NOT the
+// cmd_processor_nfca mux. check-only mode (data[20]==1) is non-destructive.
+static data_frame_tx_t *cmd_processor_mf1_uid_special(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[32];
+    uint16_t output_length = 0;
+    status = mf1_uid_special(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+// One preflight-guarded write to a single Classic block or Type-2 page, carved
+// verbatim from cuu nfca_commands.c into mf1_magic_write.c (reuses type2_auth.c
+// helpers). Destructive; host must preflight the before-image.
+static data_frame_tx_t *cmd_processor_nfca_write_user_unit(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[32];
+    uint16_t output_length = 0;
+    status = nfca_write_user_unit(length, data, output, &output_length);
+    return data_frame_make(cmd, status, output_length, output);
+}
+
+// Magic-card maintenance engine carved into mf1_magic_write.c. Mode byte data[0]:
+// 0/3 = read-only inspect (reply 27B), 1 = preflight check, 2 = write.
+static data_frame_tx_t *cmd_processor_mf1_maintenance(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t output[32];
+    uint16_t output_length = 0;
+    status = mf1_maintenance(length, data, output, &output_length);
     return data_frame_make(cmd, status, output_length, output);
 }
 
@@ -5857,6 +5887,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_MF1_BLOCK0_SET,               before_hf_reader_run,        cmd_processor_mf1_block0_set,                after_hf_reader_run    },
     {    DATA_CMD_TYPE2_READ,                   before_hf_reader_run,        cmd_processor_type2_read,                    after_hf_reader_run    },
     {    DATA_CMD_TYPE2_AUTH_READ,              before_hf_reader_run,        cmd_processor_type2_auth_read,               after_hf_reader_run    },
+    {    DATA_CMD_MF1_UID_SPECIAL,              before_hf_reader_run,        cmd_processor_mf1_uid_special,               after_hf_reader_run    },
+    {    DATA_CMD_NFCA_WRITE_USER_UNIT,         before_hf_reader_run,        cmd_processor_nfca_write_user_unit,          after_hf_reader_run    },
+    {    DATA_CMD_MF1_MAINTENANCE,              before_hf_reader_run,        cmd_processor_mf1_maintenance,               after_hf_reader_run    },
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_READ,                 before_hf_reader_run,        cmd_processor_mf0_ulc_read,                  after_hf_reader_run    },

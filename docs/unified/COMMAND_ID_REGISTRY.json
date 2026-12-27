@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-26T22:22:18Z",
+    "generated": "2026-12-27T00:52:45Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 270,
+      "nieldk": 273,
       "cuu": 198,
       "registry_total": 301
     }
@@ -956,8 +956,26 @@
       "notes": ""
     },
     {
+      "symbol": "DATA_CMD_MF1_MAINTENANCE",
+      "id": 2039,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
       "symbol": "DATA_CMD_MF1_INSPECT",
       "id": 2040,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_MF1_UID_SPECIAL",
+      "id": 2041,
       "range": "hf_reader",
       "origin": "cuu",
       "status": "ported",
@@ -973,6 +991,16 @@
       "profile": "mf1_autopwn",
       "notes": "",
       "renumbered_from": 2027
+    },
+    {
+      "symbol": "DATA_CMD_NFCA_WRITE_USER_UNIT",
+      "id": 2049,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "mf1_autopwn",
+      "notes": "",
+      "renumbered_from": 2030
     },
     {
       "symbol": "DATA_CMD_MF1_MAGIC_PROBE",
@@ -2555,16 +2583,6 @@
       "renumbered_from": 2029
     },
     {
-      "symbol": "DATA_CMD_NFCA_WRITE_USER_UNIT",
-      "id": 2049,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": "",
-      "renumbered_from": 2030
-    },
-    {
       "symbol": "DATA_CMD_DESFIRE_READER",
       "id": 2035,
       "range": "hf_reader",
@@ -2589,24 +2607,6 @@
       "origin": "cuu",
       "status": "planned",
       "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_MF1_MAINTENANCE",
-      "id": 2039,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_MF1_UID_SPECIAL",
-      "id": 2041,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "mf1_autopwn",
       "notes": ""
     },
     {

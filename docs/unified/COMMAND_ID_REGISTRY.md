@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-26T22:22:18Z`
+- Generated: `2026-12-27T00:52:45Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **270** · cuu commands: **198** · registry entries: **301**
+- nieldk commands: **273** · cuu commands: **198** · registry entries: **301**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -173,16 +173,16 @@ renumbered (table below).
 | 2036 | `DATA_CMD_HF14A_SNIFF_LIVE` | cuu | planned | nfc_sniff |  |
 | 2037 | `DATA_CMD_HF15_SNIFF_LIVE` | cuu | planned | hf15 |  |
 | 2038 | `DATA_CMD_MF1_BLOCK0_SET` | cuu | ported | mf1_autopwn |  |
-| 2039 | `DATA_CMD_MF1_MAINTENANCE` | cuu | planned | mf1_autopwn |  |
+| 2039 | `DATA_CMD_MF1_MAINTENANCE` | cuu | ported | mf1_autopwn |  |
 | 2040 | `DATA_CMD_MF1_INSPECT` | cuu | ported | mf1_autopwn |  |
-| 2041 | `DATA_CMD_MF1_UID_SPECIAL` | cuu | planned | mf1_autopwn |  |
+| 2041 | `DATA_CMD_MF1_UID_SPECIAL` | cuu | ported | mf1_autopwn |  |
 | 2042 | `DATA_CMD_MF1_BATCH` | cuu | planned | mf1_autopwn |  |
 | 2044 | `DATA_CMD_MF1_COLLECT_CANCELLABLE` | cuu | planned | mf1_autopwn |  |
 | 2045 | `DATA_CMD_MF1_COLLECT_OBSERVATIONS` | cuu | planned | mf1_autopwn |  (was cuu 2023) |
 | 2046 | `DATA_CMD_MF1_CAPTURE_SESSION` | cuu | planned | mf1_autopwn |  (was cuu 2026) |
 | 2047 | `DATA_CMD_MF1_READ_SECTOR` | cuu | ported | mf1_autopwn |  (was cuu 2027) |
 | 2048 | `DATA_CMD_MF1_DARKSIDE_STEP` | cuu | planned | mf1_autopwn |  (was cuu 2029) |
-| 2049 | `DATA_CMD_NFCA_WRITE_USER_UNIT` | cuu | planned | mf1_autopwn |  (was cuu 2030) |
+| 2049 | `DATA_CMD_NFCA_WRITE_USER_UNIT` | cuu | ported | mf1_autopwn |  (was cuu 2030) |
 | 2050 | `DATA_CMD_MF1_MAGIC_PROBE` | cuu | ported | mf1_autopwn |  (was cuu 2032) |
 | 2100 | `DATA_CMD_HF14A_SET_FIELD_ON` | trunk | active | base |  |
 | 2101 | `DATA_CMD_HF14A_SET_FIELD_OFF` | trunk | active | base |  |

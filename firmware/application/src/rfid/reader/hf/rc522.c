@@ -935,6 +935,44 @@ uint8_t pcd_14a_reader_atqa_request(uint8_t *resp, uint8_t *resp_par, uint16_t r
 *
 * @retval : Status value Hf_tag_ok, unlocked successfully, other state values indicate unlocking failure
 */
+/* Carved VERBATIM from SecLabz/ChameleonUnleashed rc522.c. Two-step magic
+ * wakeup: first=7-bit 0x40 (gen1b path stops here when second==false), then
+ * full 0x43 (gen1a). Added for the ported MF1_MAINTENANCE engine; the existing
+ * gen1a_unlock() below is left untouched. */
+uint8_t pcd_14a_reader_magic_unlock(bool second) {
+    // Initialize variables
+    uint8_t unlock;
+    uint8_t status;
+    uint16_t rx_length = 0;
+    uint8_t recvbuf[1] = { 0x00 };
+
+    // Restart communication (very important)
+    pcd_14a_reader_fast_halt_tag();
+
+    // Unlock the first step, send 7bit 0x40
+    unlock = PICC_MAGICWUPC1;
+    status = pcd_14a_reader_bits_transfer(&unlock, 7, NULL, recvbuf, NULL, &rx_length, U8ARR_BIT_LEN(recvbuf));
+    if (!(status == STATUS_HF_TAG_OK && rx_length == 4 && recvbuf[0] == 0x0A)) {
+        NRF_LOG_INFO("UNLOCK(MAGICWUPC1) FAILED! Length: %d, Status: %02x\n", rx_length, status);
+        return STATUS_HF_ERR_STAT;
+    }
+
+    if (!second) {
+        return STATUS_HF_TAG_OK;
+    }
+
+    // Step in the second step, send a complete byte 0x43
+    unlock = PICC_MAGICWUPC2;
+    status = pcd_14a_reader_bytes_transfer(PCD_TRANSCEIVE, &unlock, 1, recvbuf, &rx_length, U8ARR_BIT_LEN(recvbuf));
+    if (!(status == STATUS_HF_TAG_OK && rx_length == 4 && recvbuf[0] == 0x0A)) {
+        NRF_LOG_INFO("UNLOCK(MAGICWUPC2) FAILED! Length: %d, Status: %02x\n", rx_length, status);
+        return STATUS_HF_ERR_STAT;
+    }
+
+    // There is no problem with unlocking twice. We default this unlock operation successfully!
+    return STATUS_HF_TAG_OK;
+}
+
 uint8_t pcd_14a_reader_gen1a_unlock(void) {
     // Initialize variables
     uint8_t unlock, status;

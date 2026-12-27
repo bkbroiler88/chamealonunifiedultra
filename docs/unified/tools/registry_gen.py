@@ -73,6 +73,9 @@ PORTED_FROM_CUU = {
     "MF1_MAGIC_PROBE",   # cuu mf1_magic.c module, renumbered 2032 -> 2050
     "MF1_UID_SET","MF1_TRAILER_SET","MF1_BLOCK0_SET",  # cuu mf1_magic_write.c, free ids
     "TYPE2_READ","TYPE2_AUTH_READ",                    # cuu type2_commands.c / type2_auth.c, free ids
+    "MF1_UID_SPECIAL",   # cuu mf1_uid.c module, cuu id 2041 (free here)
+    "MF1_MAINTENANCE",   # cuu nfca_commands.c carve into mf1_magic_write.c, cuu id 2039 (free here)
+    "NFCA_WRITE_USER_UNIT",  # cuu nfca_commands.c carve, renumbered 2030 -> 2049
 }
 
 # cuu commands NOT ported: a nieldk-canonical equivalent already exists.

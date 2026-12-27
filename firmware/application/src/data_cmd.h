@@ -162,6 +162,9 @@
 #define DATA_CMD_MF1_UID_SET                      (2033)  /* magic-card UID write, gen1a/CUID (cuu 2033, free here) */
 #define DATA_CMD_MF1_TRAILER_SET                  (2034)  /* guarded sector-trailer write (cuu 2034, free here) */
 #define DATA_CMD_MF1_BLOCK0_SET                   (2038)  /* guarded block-0 write, gen1a/gen2 (cuu 2038, free here) */
+#define DATA_CMD_MF1_MAINTENANCE                  (2039)  /* magic-card maintenance: inspect/check/write (cuu 2039, free here) */
+#define DATA_CMD_MF1_UID_SPECIAL                  (2041)  /* gen1b/gen3/gen4/GDM/super UID write+verify (cuu 2041, free here) */
+#define DATA_CMD_NFCA_WRITE_USER_UNIT             (2049)  /* one preflight-guarded Classic-block / Type-2-page write (cuu 2030 -> 2049) */
 
 // --- cuu Type-2 (NTAG / MIFARE Ultralight) reads (self-contained modules) ---
 #define DATA_CMD_TYPE2_READ                       (2028)  /* NTAG/UL read: version/4-page/signature/counter/tearing/FAST_READ (cuu) */

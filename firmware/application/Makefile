@@ -637,6 +637,7 @@ endif
     $(PROJ_DIR)/rfid/reader/hf/rc522.c \
     $(PROJ_DIR)/rfid/reader/hf/mf1_magic.c \
     $(PROJ_DIR)/rfid/reader/hf/mf1_magic_write.c \
+    $(PROJ_DIR)/rfid/reader/hf/mf1_uid.c \
     $(PROJ_DIR)/rfid/reader/hf/type2_commands.c \
     $(PROJ_DIR)/rfid/reader/hf/type2_auth.c \
     $(PROJ_DIR)/rfid/reader/lf/lf_125khz_radio.c \

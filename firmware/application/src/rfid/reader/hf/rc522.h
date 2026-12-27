@@ -266,6 +266,9 @@ uint16_t szDataSendBits, uint8_t *pDataSend, uint8_t *pDataRecv, uint16_t *pszDa
 // UID & UFUID tag (Gen1a magic) unlock/uplock -- mode_autoclone.c and the
 // MF1 magic-write commands (MF1_UID_SET / MF1_BLOCK0_SET); always available.
 uint8_t pcd_14a_reader_gen1a_unlock(void);
+// Two-step magic wakeup; second==false stops after the 7-bit 0x40 (gen1b).
+// Used by the ported MF1_MAINTENANCE engine.
+uint8_t pcd_14a_reader_magic_unlock(bool second);
 uint8_t pcd_14a_reader_gen1a_uplock(void);
 
 // CRC calculate

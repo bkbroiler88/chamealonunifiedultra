@@ -23,4 +23,15 @@ uint16_t mf1_block0_set(uint16_t length, const uint8_t *data,
 uint16_t mf1_trailer_set(uint16_t length, const uint8_t *data,
                          uint8_t *output, uint16_t *output_length);
 
+/* Also carved VERBATIM from the same cuu nfca_commands.c:
+ *   NFCA_WRITE_USER_UNIT=2049 -- one preflight-guarded write to a single
+ *     Classic block or Type-2 page (reuses the type2_auth.c helpers).
+ *   MF1_MAINTENANCE=2039 -- magic-card maintenance engine; mode byte data[0]
+ *     0/3 = read-only inspect, 1 = preflight check, 2 = write.
+ * Both are DESTRUCTIVE in their write modes and HW-unverified. */
+uint16_t nfca_write_user_unit(uint16_t length, const uint8_t *data,
+                              uint8_t *output, uint16_t *output_length);
+uint16_t mf1_maintenance(uint16_t size, const uint8_t *data,
+                         uint8_t *output, uint16_t *length);
+
 #endif

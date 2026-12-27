@@ -9,7 +9,7 @@
 #include "app_status.h"
 #include <string.h>
 
-static uint16_t type2_model_check(uint8_t model, const uint8_t *uid) {
+uint16_t type2_model_check(uint8_t model, const uint8_t *uid) {
     if (model == 19) {
         uint8_t request[4] = {0x1a, 0};
         uint8_t response[11];
@@ -63,7 +63,7 @@ static uint16_t type2_model_check(uint8_t model, const uint8_t *uid) {
            version[7] == 3 ? STATUS_HF_TAG_OK : STATUS_HF_TAG_NO;
 }
 
-static uint16_t type2_password_auth(const uint8_t *key) {
+uint16_t type2_password_auth(const uint8_t *key) {
     uint8_t request[7] = {0x1b};
     uint8_t response[4];
     uint16_t length = 0;
