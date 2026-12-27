@@ -6006,6 +6006,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_MF1_BATCH,                    before_hf_reader_run,        cmd_processor_mf1_batch,                     after_hf_reader_run    },
 #if CONFIG_ENABLE_HF15
     {    DATA_CMD_HF15_INVENTORY,               NULL,                        cmd_processor_hf15,                          NULL                   },
+    {    DATA_CMD_HF15_GET_SYSTEM_INFO,         NULL,                        cmd_processor_hf15,                          NULL                   },
+    {    DATA_CMD_HF15_READ_BLOCK,              NULL,                        cmd_processor_hf15,                          NULL                   },
+    {    DATA_CMD_HF15_SECURITY,                NULL,                        cmd_processor_hf15,                          NULL                   },
 #endif
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },

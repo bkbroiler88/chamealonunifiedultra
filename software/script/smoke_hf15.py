@@ -38,7 +38,6 @@ def xchg(ser, cmd, data=b"", timeout=4.0):
 
 def main():
     port = sys.argv[1] if len(sys.argv) > 1 else "COM9"
-    reps = int(sys.argv[2]) if len(sys.argv) > 2 else 1
     OK = int(Status.HF_TAG_OK)
 
     ser = serial.Serial(port, 115200, timeout=0.2)
@@ -48,22 +47,42 @@ def main():
         xchg(ser, int(Command.CHANGE_DEVICE_MODE), b"\x01")
         print("[reader mode] set")
 
-        for i in range(reps):
-            c, s, d = xchg(ser, int(Command.HF15_INVENTORY))
-            if c is None:
-                print(f"[HF15_INVENTORY #{i}] NO RESPONSE (timeout)")
-                continue
-            tag = f"[HF15_INVENTORY #{i}]"
-            if s == OK and len(d) == 12:
-                # ISO15693 inventory response: flags, DSFID, UID[8] (LSB-first), CRC[2]
-                dsfid = d[1]
-                uid_wire = d[2:10]
-                uid = uid_wire[::-1]  # display MSB-first
-                print(f"{tag} OK  DSFID={dsfid:02X}  UID={uid.hex().upper()}  "
-                      f"(wire {uid_wire.hex().upper()})  raw={d.hex().upper()}")
+        # 1) INVENTORY -> get the UID (MSB-first) for the addressed commands.
+        c, s, d = xchg(ser, int(Command.HF15_INVENTORY))
+        if s != OK or len(d) != 12:
+            print(f"[HF15_INVENTORY] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
+            return 1
+        dsfid = d[1]
+        uid_msb = d[2:10][::-1]          # reverse wire (LSB-first) to display/host order
+        print(f"[HF15_INVENTORY] OK  DSFID={dsfid:02X}  UID={uid_msb.hex().upper()}")
+
+        # 2) GET_SYSTEM_INFO (addressed): data = UID(8, MSB-first)
+        c, s, d = xchg(ser, int(Command.HF15_GET_SYSTEM_INFO), bytes(uid_msb))
+        print(f"[HF15_GET_SYSTEM_INFO] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
+        if s == OK and len(d) >= 12:
+            info = d[1]
+            # after flags(1)+infoflags(1)+UID(8): optional DSFID/AFI/memsize(2)/icref per bits
+            at = 10
+            if info & 0x01: print(f"    DSFID={d[at]:02X}"); at += 1
+            if info & 0x02: print(f"    AFI={d[at]:02X}"); at += 1
+            if info & 0x04:
+                print(f"    blocks={d[at] + 1}  block_size={(d[at+1] & 0x1f) + 1}"); at += 2
+            if info & 0x08: print(f"    IC_ref={d[at]:02X}"); at += 1
+
+        # 3) READ_BLOCK: data = UID(8) + block(1)
+        for blk in (0, 1):
+            c, s, d = xchg(ser, int(Command.HF15_READ_BLOCK), bytes(uid_msb) + bytes([blk]))
+            if s == OK and len(d) >= 5:
+                print(f"[HF15_READ_BLOCK {blk}] OK  data={d[1:5].hex().upper()}  (raw={d.hex().upper()})")
             else:
-                print(f"{tag} status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
-            time.sleep(0.2)
+                print(f"[HF15_READ_BLOCK {blk}] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
+
+        # 4) SECURITY: data = UID(8) + first(1) + count(1)
+        c, s, d = xchg(ser, int(Command.HF15_SECURITY), bytes(uid_msb) + bytes([0, 8]))
+        if s == OK and len(d) >= 3:
+            print(f"[HF15_SECURITY 0..7] OK  status_bytes={d[1:1+8].hex().upper()}  (raw={d.hex().upper()})")
+        else:
+            print(f"[HF15_SECURITY 0..7] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
     finally:
         ser.close()
     return 0
