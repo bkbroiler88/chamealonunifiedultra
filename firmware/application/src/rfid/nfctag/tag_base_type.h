@@ -165,7 +165,8 @@ typedef enum {
         TAG_TYPE_DESFIRE_EV1_4K, TAG_TYPE_DESFIRE_EV1_8K,                \
         TAG_TYPE_DESFIRE_EV2_2K, TAG_TYPE_DESFIRE_EV2_4K,                \
         TAG_TYPE_DESFIRE_EV2_8K, TAG_TYPE_DESFIRE_EV3_2K,                \
-        TAG_TYPE_DESFIRE_EV3_4K, TAG_TYPE_DESFIRE_EV3_8K, TAG_TYPE_ST25TB512_AT
+        TAG_TYPE_DESFIRE_EV3_4K, TAG_TYPE_DESFIRE_EV3_8K, TAG_TYPE_ST25TB512_AT, \
+        TAG_TYPE_SLIX_L, TAG_TYPE_SLIX
 
 typedef struct {
     tag_specific_type_t tag_hf;
