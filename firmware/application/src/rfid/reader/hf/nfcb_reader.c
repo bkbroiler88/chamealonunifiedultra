@@ -437,6 +437,102 @@ static bool pcd_capture(const uint8_t *payload, size_t payload_len, unsigned iq_
     return spi_ok;
 }
 
+#if CONFIG_ENABLE_HF15
+/* ===== ISO15693 / NFC-V reader TX+capture =================================
+ * NFC-V rides the same RC522-SDR frontend as NFC-B/ST25TB: full-depth ASK
+ * level TX (nfcv_reader_encode's 1-of-4 PPM envelope) + raw I/Q capture that
+ * nfcv_reader_decode_iq decodes. Reuses this file's static symbol()/start_dma/
+ * stop_dma/prepare_receive/timeslot; the NFC-B path above is untouched. The
+ * only new wrinkle is the DMA guard: an NFC-V window is NFCV_READER_IQ_SAMPLES
+ * (11264) @ ~1 MS/s = ~11.3 ms, past NFCB_DMA_TIMEOUT_CYCLES (10 ms), so NFC-V
+ * capture uses its own longer guard. nfcv_tx is cuu rc522_raw.c's level
+ * emitter, adapted to this file's 3-arg symbol(). Runs inside a SoftDevice
+ * timeslot so BLE can't preempt the IRQs-off, cycle-timed carrier toggle. */
+#define NFCV_DMA_TIMEOUT_CYCLES 1600000u  /* ~25 ms @ 64 MHz: covers 11264 samples + margin */
+#include "nfcv_reader_codec.h"
+
+/* NFC-V uses a far longer capture (NFCV_READER_IQ_SAMPLES) than NFC-B, so the
+ * I/Q running-integral buffers must sit AFTER the raw samples in the pool, not
+ * at the NFC-B offset (pool + NFCB_LONG_IQ_SAMPLES+1), which would overlap and
+ * corrupt them. The decoder (nfcv_reader_codec.c) steps integral_i/q up to
+ * count/2 (<=5632), so each needs ~11 KB; integral_i goes past the samples in
+ * the 36 KB pool and integral_q reuses the separate iq_integral_q array. */
+_Static_assert((NFCV_READER_IQ_SAMPLES + 1u) + 2u * (NFCV_READER_IQ_SAMPLES / 2u + 1u)
+               <= sizeof(psk_shared_pwm_vals), "nfcv iq pool");
+_Static_assert(NFCV_READER_IQ_SAMPLES / 2u + 1u <= NFCB_LONG_IQ_SAMPLES + 1u, "nfcv iq_q");
+
+void hf_iq_prepare_nfcv(void) {
+    uint8_t *pool = nfcb_samples();
+    hf_iq_integral_i = (uint16_t *)(pool + (NFCV_READER_IQ_SAMPLES + 1u));
+    hf_iq_integral_q = iq_integral_q;
+    hf_iq_cosine = iq_cosine;
+}
+
+static void nfcv_tx(const uint8_t *levels, size_t ticks) {
+    write_register(TxSelReg, RC522_TX_CONSTANT_CARRIER);
+    write_register(CWGsCfgReg, RC522_CARRIER_LEVEL);
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    uint32_t start = DWT->CYCCNT + TX_START_MARGIN_CYCLES;
+    uint8_t previous = 0;
+    for (size_t tick = 0; tick < ticks; tick++) {
+        if (tick == 0 || levels[tick] != previous) {
+            /* 1 == ASK pause (carrier off), 0 == carrier on. */
+            symbol(start, tick, levels[tick] ? 0 : RC522_CARRIER_LEVEL);
+            previous = levels[tick];
+        }
+    }
+    symbol(start, ticks, RC522_CARRIER_LEVEL);
+    __set_PRIMASK(mask);
+}
+
+static void nfcv_end_dma(void) {
+    while (!NRF_SPIM0->EVENTS_END) {
+        if (DWT->CYCCNT - dma_started_at > NFCV_DMA_TIMEOUT_CYCLES) {
+            spi_ok = false;
+            break;
+        }
+    }
+    stop_dma();
+}
+
+static struct {
+    const uint8_t *levels;
+    size_t ticks;
+    unsigned samples;
+    bool ran;
+} nfcv_xfer;
+
+static void nfcv_xfer_window(void) {
+    prepare_receive();
+    delay_us(FRONTEND_SETTLE_US);
+    if (!spi_ok) return;
+    nfcv_tx(nfcv_xfer.levels, nfcv_xfer.ticks);
+    dma_started_at = DWT->CYCCNT;
+    start_dma(nfcv_xfer.samples);
+    nfcv_end_dma();
+    nfcv_xfer.ran = true;
+}
+
+/* TX the already-encoded NFC-V level envelope and capture iq_samples of raw
+ * I/Q; leaves them in nfcb_samples()+1 (read via nfcv_iq_samples()). Field
+ * must already be up via nfcb_open(). Returns false if the timeslot never ran
+ * or the SPI bus dropped out. */
+bool nfcv_pcd_capture(const uint8_t *levels, size_t ticks, unsigned iq_samples) {
+    nfcv_xfer.levels = levels;
+    nfcv_xfer.ticks = ticks;
+    nfcv_xfer.samples = iq_samples;
+    nfcv_xfer.ran = false;
+    request_timeslot(30000u, nfcv_xfer_window);
+    if (!nfcv_xfer.ran) return false;
+    return spi_ok;
+}
+
+const uint8_t *nfcv_iq_samples(void) {
+    return nfcb_samples() + 1;  /* +1: discard the byte clocked with the reg address */
+}
+#endif /* CONFIG_ENABLE_HF15 */
+
 #if NFCB_DEBUG
 static void pcd_capture_probe(unsigned iq_samples, size_t expected_bytes, bool ok, bool crc_error) {
     /* Peak-to-peak I/Q: a tag reply shows as a swing well above idle noise. */

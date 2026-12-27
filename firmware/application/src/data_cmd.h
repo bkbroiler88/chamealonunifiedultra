@@ -171,6 +171,13 @@
 #define DATA_CMD_TYPE2_READ                       (2028)  /* NTAG/UL read: version/4-page/signature/counter/tearing/FAST_READ (cuu) */
 #define DATA_CMD_TYPE2_AUTH_READ                  (2031)  /* NTAG/UL authenticated read: PWD_AUTH 0x1B or UL-C 3DES (cuu) */
 
+// --- cuu ISO15693 / NFC-V (HF15) reader, behind CONFIG_ENABLE_HF15 profile ---
+#define DATA_CMD_HF15_INVENTORY                   (2300)  /* ISO15693 inventory -> DSFID + 8-byte UID (cuu) */
+#define DATA_CMD_HF15_GET_SYSTEM_INFO             (2301)  /* GET SYSTEM INFO -> geometry/DSFID/AFI (cuu) */
+#define DATA_CMD_HF15_READ_BLOCK                  (2302)  /* READ SINGLE/MULTIPLE BLOCK (cuu) */
+#define DATA_CMD_HF15_DUMP                        (2308)  /* full block dump (cuu; deferred increment) */
+#define DATA_CMD_HF15_SECURITY                    (2309)  /* GET MULTIPLE BLOCK SECURITY STATUS (cuu) */
+
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)
 

@@ -68,3 +68,11 @@ bool nfcb_pcd_exchange_cts(const uint8_t *payload, size_t payload_len,
 bool nfcb_pcd_exchange_locate(const uint8_t *payload, size_t payload_len,
         uint32_t wait_us, size_t min_len, size_t max_len,
         uint8_t *out, size_t *out_len);
+
+/* ISO15693 / NFC-V reader (nfcb_reader.c): same RC522-SDR frontend, full-depth
+ * ASK level TX + raw I/Q capture. nfcb_open() must precede, nfcb_close() follows.
+ * nfcv_pcd_capture() TXes the pre-encoded level envelope (nfcv_reader_encode)
+ * and captures iq_samples; nfcv_iq_samples() returns the raw buffer to feed
+ * nfcv_reader_decode_iq. Used by the HF15 reader behind CONFIG_ENABLE_HF15. */
+bool nfcv_pcd_capture(const uint8_t *levels, size_t ticks, unsigned iq_samples);
+const uint8_t *nfcv_iq_samples(void);

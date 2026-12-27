@@ -71,7 +71,7 @@ size_t nfcv_reader_decode_iq_checked(const uint8_t *samples, size_t count, uint8
             count / 2 < half_sample(64) ||
             capacity < 3 || capacity > NFCV_READER_MAX_FRAME)
         return 0;
-    hf_iq_prepare(true);
+    hf_iq_prepare_nfcv();  /* nieldk: NFC-V I/Q layout (was cuu hf_iq_prepare(vicinity)) */
     float mi = 0, mq = 0;
     for (size_t n = 0; n < count; n++) {
         int i = samples[n] >> 4, q = samples[n] & 15;

@@ -128,6 +128,11 @@ class Command(enum.IntEnum):
     MF1_UID_SPECIAL = 2041      # ported from cuu (gen1b/3/4/GDM/super UID write+verify; free in nieldk)
     NFCA_WRITE_USER_UNIT = 2049  # ported from cuu (cuu id 2030 collided with nieldk HF14B_4_EMRTD_PACE; renumbered)
     MF1_BATCH = 2042             # reimplemented natively (cuu id free); batched key-check/sector-read over one held field
+    HF15_INVENTORY = 2300        # ISO15693/NFC-V inventory (cuu; behind CONFIG_ENABLE_HF15)
+    HF15_GET_SYSTEM_INFO = 2301  # ISO15693 get system info
+    HF15_READ_BLOCK = 2302       # ISO15693 read single/multiple block
+    HF15_DUMP = 2308             # ISO15693 full dump (deferred increment)
+    HF15_SECURITY = 2309         # ISO15693 block security status
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020

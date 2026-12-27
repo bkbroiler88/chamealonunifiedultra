@@ -12,6 +12,9 @@ extern int16_t *hf_iq_cosine;
  * (nfcb_decode.c's SUBCARRIER_PERIOD). */
 #define HF_IQ_COSINE_ENTRIES 400u
 uint8_t *hf_iq_prepare(void);
+/* NFC-V layout: I/Q integrals sit after the (longer) raw-sample window so they
+ * don't overlap it. Defined in nfcb_reader.c under CONFIG_ENABLE_HF15. */
+void hf_iq_prepare_nfcv(void);
 
 static inline uint16_t hf_iq_accumulate(uint16_t previous, float value) {
     /* Keep this intrinsic with the firmware's -fno-builtin build. */

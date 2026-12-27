@@ -46,6 +46,10 @@
 #include "mf1_uid.h"
 #include "type2_commands.h"
 #include "type2_auth.h"
+#if CONFIG_ENABLE_HF15
+#include "nfcv_reader.h"
+#include "hf_radio.h"
+#endif
 #if CONFIG_ENABLE_HF14B_SCAN
 #include "nfcb_reader.h"
 #include "nfc_14b_4.h"
@@ -1448,6 +1452,28 @@ static data_frame_tx_t *cmd_processor_mf1_maintenance(uint16_t cmd, uint16_t sta
     status = mf1_maintenance(length, data, output, &output_length);
     return data_frame_make(cmd, status, output_length, output);
 }
+
+#if CONFIG_ENABLE_HF15
+// ISO15693 / NFC-V reader (behind CONFIG_ENABLE_HF15). NULL before/after: the
+// handler brings the RC522-SDR frontend up itself via hf_radio_open (software
+// RX mode), not the 14A before_hf_reader_run. Reads an NFC-V tag's inventory
+// (and, when wired, sysinfo/read/security) over nieldk's nfcb_reader SDR path.
+static data_frame_tx_t *cmd_processor_hf15(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    (void)length;
+    if (get_device_mode() != DEVICE_MODE_READER) {
+        return data_frame_make(cmd, STATUS_DEVICE_MODE_ERROR, 0, NULL);
+    }
+    if (!hf_radio_open()) {
+        hf_radio_close();
+        return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
+    }
+    uint8_t output[64];
+    uint16_t size = 0;
+    status = nfcv_reader_command(cmd, data, output, &size);
+    hf_radio_close();
+    return data_frame_make(cmd, status, size, output);
+}
+#endif
 
 // Native MF1_BATCH (2042): batches per-entry key-check (mode 0) or sector-read
 // (mode 1) over a SINGLE held RF field -- one before/after_hf_reader_run for the
@@ -5978,6 +6004,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_NFCA_WRITE_USER_UNIT,         before_hf_reader_run,        cmd_processor_nfca_write_user_unit,          after_hf_reader_run    },
     {    DATA_CMD_MF1_MAINTENANCE,              before_hf_reader_run,        cmd_processor_mf1_maintenance,               after_hf_reader_run    },
     {    DATA_CMD_MF1_BATCH,                    before_hf_reader_run,        cmd_processor_mf1_batch,                     after_hf_reader_run    },
+#if CONFIG_ENABLE_HF15
+    {    DATA_CMD_HF15_INVENTORY,               NULL,                        cmd_processor_hf15,                          NULL                   },
+#endif
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_READ,                 before_hf_reader_run,        cmd_processor_mf0_ulc_read,                  after_hf_reader_run    },
