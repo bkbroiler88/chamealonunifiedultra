@@ -1467,7 +1467,9 @@ static data_frame_tx_t *cmd_processor_hf15(uint16_t cmd, uint16_t status, uint16
         hf_radio_close();
         return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
     }
-    uint8_t output[64];
+    /* DUMP emits a 24-byte header + 6 bytes/block (up to 64 blocks = 408 B);
+     * the single-command reads fit easily. */
+    uint8_t output[416];
     uint16_t size = 0;
     status = nfcv_reader_command(cmd, data, output, &size);
     hf_radio_close();
@@ -6009,6 +6011,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_HF15_GET_SYSTEM_INFO,         NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_READ_BLOCK,              NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_SECURITY,                NULL,                        cmd_processor_hf15,                          NULL                   },
+    {    DATA_CMD_HF15_DUMP,                    NULL,                        cmd_processor_hf15,                          NULL                   },
 #endif
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },

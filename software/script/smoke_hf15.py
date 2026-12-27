@@ -83,6 +83,21 @@ def main():
             print(f"[HF15_SECURITY 0..7] OK  status_bytes={d[1:1+8].hex().upper()}  (raw={d.hex().upper()})")
         else:
             print(f"[HF15_SECURITY 0..7] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
+
+        # 5) DUMP: data = UID(8) + reserved(1) + blocks(1) + block_size(1)
+        blocks, width = 8, 4
+        c, s, d = xchg(ser, int(Command.HF15_DUMP), bytes(uid_msb) + bytes([0, blocks, width]))
+        if s == OK and len(d) >= 24:
+            result = {0: "complete", 1: "partial", 2: "deadline"}.get(d[2], f"0x{d[2]:02X}")
+            hdr_blocks = (d[12] << 8) | d[13]
+            print(f"[HF15_DUMP] OK  result={result}  blocks={hdr_blocks}  block_size={d[14]}")
+            for b in range(min(blocks, hdr_blocks)):
+                unit = d[24 + b * 6: 24 + b * 6 + 6]
+                known, lock = unit[0], unit[1]
+                lk = {0: "?", 1: "unlocked", 2: "locked"}.get(lock, str(lock))
+                print(f"    block {b}: {'read' if known else 'MISS'}  lock={lk}  data={unit[2:6].hex().upper()}")
+        else:
+            print(f"[HF15_DUMP] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
     finally:
         ser.close()
     return 0
