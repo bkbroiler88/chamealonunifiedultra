@@ -177,6 +177,7 @@
 #define DATA_CMD_HF15_READ_BLOCK                  (2302)  /* READ SINGLE/MULTIPLE BLOCK (cuu) */
 #define DATA_CMD_HF15_DUMP                        (2308)  /* full block dump (cuu; deferred increment) */
 #define DATA_CMD_HF15_SECURITY                    (2309)  /* GET MULTIPLE BLOCK SECURITY STATUS (cuu) */
+#define DATA_CMD_HF15_RAW                         (2314)  /* batch of raw ISO15693 frames over one field (cuu) */
 
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)

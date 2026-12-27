@@ -98,6 +98,21 @@ def main():
                 print(f"    block {b}: {'read' if known else 'MISS'}  lock={lk}  data={unit[2:6].hex().upper()}")
         else:
             print(f"[HF15_DUMP] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
+
+        # 6) RAW: count(1) + [len(1), frame]* ; here one raw inventory frame.
+        inv_frame = bytes([0x26, 0x01, 0x00])
+        raw_req = bytes([1, len(inv_frame)]) + inv_frame
+        c, s, d = xchg(ser, int(Command.HF15_RAW), raw_req)
+        if s == OK and len(d) >= 4:
+            n = d[0]
+            # per sub-frame: status BE16, reply_len(1), reply bytes
+            st = (d[1] << 8) | d[2]
+            rlen = d[3]
+            reply = d[4:4 + rlen]
+            ok = "OK" if st == OK else f"0x{st:04x}"
+            print(f"[HF15_RAW] OK  frames={n}  sub0: status={ok} len={rlen} reply={reply.hex().upper()}")
+        else:
+            print(f"[HF15_RAW] status=0x{s:04x} len={len(d)} raw={d.hex().upper() if d else ''}")
     finally:
         ser.close()
     return 0

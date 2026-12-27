@@ -133,6 +133,7 @@ class Command(enum.IntEnum):
     HF15_READ_BLOCK = 2302       # ISO15693 read single/multiple block
     HF15_DUMP = 2308             # ISO15693 full dump (deferred increment)
     HF15_SECURITY = 2309         # ISO15693 block security status
+    HF15_RAW = 2314              # batch of raw ISO15693 frames over one field
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020

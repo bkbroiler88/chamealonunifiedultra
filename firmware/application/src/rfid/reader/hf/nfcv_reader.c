@@ -20,6 +20,7 @@
 #define HF_READER_UNIT_BYTES   6u
 #define HF_READER_UID_BYTES    8u
 #define HF_READER_BLOCK_BYTES  4u
+#define NFCV_RAW_COUNT_MASK    0x7fu   /* bit 7 = keep field (cuu cross-call hint; n/a here) */
 enum {
     HF_READER_DUMP_RESULT_OFFSET = 2,
     HF_READER_DUMP_UID_OFFSET = 4,
@@ -91,6 +92,53 @@ static uint16_t read_security(const uint8_t uid[8], uint8_t block, uint8_t reply
     if (*size != 8 || reply[0] || (reply[1] & ~1u)) {
         return STATUS_HF_ERR_STAT;
     }
+    return STATUS_HF_TAG_OK;
+}
+
+/* A bounded sequence of raw ISO15693 frames over one RF field (verbatim from
+ * cuu). Request: count (bit 7 = keep field, ignored here -- the handler owns
+ * the field for the whole command), then [frame length, frame without CRC]*.
+ * Reply: count executed, then [status BE16, reply length, reply incl CRC]*.
+ * Stops at the first non-OK exchange. */
+uint16_t nfcv_raw(uint16_t length, const uint8_t *data, uint8_t *output, uint16_t *size, bool *complete) {
+    *complete = false;
+    if (length < 3) {
+        return STATUS_PAR_ERR;
+    }
+    unsigned count = data[0] & NFCV_RAW_COUNT_MASK;
+    if (!count || count > 12) {
+        return STATUS_PAR_ERR;
+    }
+    unsigned offset = 1;
+    for (unsigned index = 0; index < count; index++) {
+        if (offset >= length || !data[offset] || data[offset] > 22 || offset + 1u + data[offset] > length) {
+            return STATUS_PAR_ERR;
+        }
+        offset += 1u + data[offset];
+    }
+    if (offset != length) {
+        return STATUS_PAR_ERR;
+    }
+    offset = 1;
+    *size = 1;
+    output[0] = 0;
+    for (unsigned index = 0; index < count; index++) {
+        uint8_t reply[24];
+        size_t received;
+        uint8_t frame_length = data[offset++];
+        uint16_t status = hf_radio_exchange(data + offset, frame_length, 0, reply, sizeof(reply), &received);
+        output[(*size)++] = status >> 8;
+        output[(*size)++] = status;
+        output[(*size)++] = received;
+        memcpy(output + *size, reply, received);
+        *size += received;
+        output[0]++;
+        if (status != STATUS_HF_TAG_OK) {
+            break;
+        }
+        offset += frame_length;
+    }
+    *complete = output[0] == count && offset == length;
     return STATUS_HF_TAG_OK;
 }
 

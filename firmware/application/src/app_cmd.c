@@ -1475,6 +1475,24 @@ static data_frame_tx_t *cmd_processor_hf15(uint16_t cmd, uint16_t status, uint16
     hf_radio_close();
     return data_frame_make(cmd, status, size, output);
 }
+
+// HF15_RAW needs the frame length, so it has its own handler (the generic one
+// above ignores length). Opens the SDR frontend, runs the raw batch, closes.
+static data_frame_tx_t *cmd_processor_hf15_raw(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (get_device_mode() != DEVICE_MODE_READER) {
+        return data_frame_make(cmd, STATUS_DEVICE_MODE_ERROR, 0, NULL);
+    }
+    if (!hf_radio_open()) {
+        hf_radio_close();
+        return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
+    }
+    uint8_t output[416];
+    uint16_t size = 0;
+    bool complete = false;
+    status = nfcv_raw(length, data, output, &size, &complete);
+    hf_radio_close();
+    return data_frame_make(cmd, status, size, output);
+}
 #endif
 
 // Native MF1_BATCH (2042): batches per-entry key-check (mode 0) or sector-read
@@ -6012,6 +6030,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_HF15_READ_BLOCK,              NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_SECURITY,                NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_DUMP,                    NULL,                        cmd_processor_hf15,                          NULL                   },
+    {    DATA_CMD_HF15_RAW,                     NULL,                        cmd_processor_hf15_raw,                      NULL                   },
 #endif
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },
