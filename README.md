@@ -1,142 +1,141 @@
-# Phreakbyte
+# Chameleon Unified Ultra
 
-**Phreakbyte edition** is an independent firmware and tooling distribution for the
-ChameleonUltra hardware, focused on fast, frictionless flashing and iteration.
+A single, unified **ChameleonUltra** firmware source tree that merges two forks into
+one buildable project:
 
-<img width="694" height="295" alt="image" src="https://github.com/user-attachments/assets/c4db8cef-7880-4977-af05-9684e142649f" />
+- **[nieldk / ChameleonUltra](https://github.com/nieldk/ChameleonUltra)** ("Phreakbyte"
+  edition) as the **trunk**, itself derived from
+  [RfidResearchGroup/ChameleonUltra](https://github.com/RfidResearchGroup/ChameleonUltra).
+- The **HF stack from [SecLabz / ChameleonUnleashed](https://github.com/SecLabz/ChameleonUnleashed)**
+  (the RC522-SDR ISO15693 / NFC-V engine, ST25TB, and related tooling) **ported onto
+  that trunk**.
 
-It is a standalone project with its own roadmap. It is derived from
-[RfidResearchGroup/ChameleonUltra](https://github.com/RfidResearchGroup/ChameleonUltra)
-and remains GPLv3. See [Credits and license](#credits-and-license).
+The goal is one canonical command-ID map and a set of **build-profile flags** so the
+superset of features can be compiled selectively — the nRF52840 flash cannot hold
+everything live at once. Everything is GPLv3 (see [License & lineage](#license--lineage)).
 
-- **Maintainer:** [nieldk](https://github.com/nieldk) at [sec1.dk](https://sec1.dk)
-- **Hardware:** ChameleonUltra / ChameleonLite (unmodified)
+> ⚠️ **Dual-use / authorized use only.** This is RFID research firmware (MIFARE
+> Classic, iCLASS/Picopass, ISO15693, etc.). Use it only against cards and systems you
+> own or are explicitly authorized to test. Some ported components (e.g. the iCLASS
+> cipher) carry upstream notices that their use may implicate third-party IP; read
+> those notices before use.
 
-![overview](docs/images/ultra-overview.png)
+---
 
-## Legal / responsible use
+## Status
 
-This firmware emulates and analyzes contactless card protocols (MIFARE
-Classic/Plus, MIFARE DESFire, and others) for security research, interoperability
-testing, and development purposes. It is intended for use on **cards and systems
-you own or are explicitly authorized to test**.
+| Area | State |
+|---|---|
+| Trunk build (nieldk) | ✅ compiles clean; pipeline proven |
+| Canonical command-ID registry | ✅ `docs/unified/` (generator + CI `--check`) |
+| MIFARE Classic ports (READ_SECTOR, INSPECT, MAGIC_PROBE, TRAILER_SET, BATCH, …) | ✅ HW-verified on a clone Ultra |
+| Type-2 (NTAG/Ultralight) reads | ✅ HW-verified |
+| HF15 / NFC-V reader (inventory, sysinfo, read, security, dump, raw) | ✅ HW-verified |
+| HF15 / NFC-V **emulation** (be a SLIX tag) | ✅ HW-verified |
+| iCLASS / Picopass — Increment 1 (CSN read) | ⚙️ compile-only; HW-gated on a real card |
+| iCLASS / Picopass — Increment 3 crypto (key diversification + MAC) | ✅ **host-validated** against loclass KATs; reader auth command is the next step |
+| ST25TB tear-off, HF15 write/SLIX, DESFire reader extras | 🅿️ staged / parked |
 
-Using this hardware or firmware to access, clone, or interfere with payment
-systems, transit systems, access-control systems, or any other card or system
-you do not own and are not authorized to test is illegal in most jurisdictions
-and is not an authorized or supported use of this project. The maintainer and
-contributors accept no responsibility for misuse.
+See `docs/unified/` for the per-feature reconciliation notes and port plans.
 
-If you're doing authorized security research or a pentest engagement, keep your
-scope/authorization documentation on hand.
+---
 
-## Why Phreakbyte
+## Building
 
-The stock firmware ships a signed Nordic Secure DFU bootloader, so every update
-means `nrfutil`, signed packages, and driver handling. Phreakbyte replaces that
-with its own bootloader: a GDB server over USB next to serial DFU. Day-to-day
-updates become `load` in gdb, with no SWD probe. That is the whole point:
-shorter build-flash-test loops.
+The toolchain lives under WSL (xPack `arm-none-eabi-gcc` + `nrfutil`). From the repo
+root:
 
-## What is different from stock
+```sh
+# build the default (trunk) firmware
+wsl -e bash -lc 'export PATH="$HOME/esbtool:$HOME/esbtool/armgcc/bin:$PATH"; \
+  cd firmware/application && make -j4'
 
-- **GDB bootloader.** Hold **A** while plugging in USB, then `load`, `dump`,
-  `x` and `disassemble` from gdb. Nothing is write-protected. See
-  [`docs/flashing-and-bootloader.md`](docs/flashing-and-bootloader.md).
-- **UF2 flasher drive.** `hw flasher`, then copy an app or bootloader `.uf2`.
-- **Multi-image DFU flashing.** Combined images can be pushed in a single pass.
-- **Stock-compatible.** The bootloader lives at the stock address and speaks
-  the stock serial/BLE DFU, so stock firmware installs straight
-  through it — no bootloader swap. See
-  [`firmware/tools/RECOVERY_BUILD.md`](firmware/tools/RECOVERY_BUILD.md).
-- **Native cross-platform BLE.** The desktop CLI connects over BLE (Nordic UART)
-  as well as USB.
-
-The RFID/NFC research feature set and the client protocol are carried forward,
-so existing tooling such as ChameleonUltraGUI continues to work.
-
-## Install
-
-**Prebuilt app (quickest, once the bootloader is installed):** download
-`ultra-application.hex` (or `lite-application.hex`) from the
-[Releases page](https://github.com/nieldk/ChameleonUltra/releases) and run
-`hw flash <file>` in the CLI.
-
-**Build from source:** full walkthrough, including the first-time bootloader
-install, in
-[`firmware/tools/BOOTLOADER_INSTALL.md`](firmware/tools/BOOTLOADER_INSTALL.md).
-In short:
-
-```
-git submodule update --init   # tiny-crypto-c; build fails without it
-cd firmware
-./build.sh
-./flash-dfu-app.sh
+# build with optional feature profiles (flash-ceiling permitting)
+wsl -e bash -lc 'export PATH="$HOME/esbtool:$HOME/esbtool/armgcc/bin:$PATH"; \
+  cd firmware/application && make -j4 ENABLE_HF15=1 ENABLE_ICLASS=1'
 ```
 
-Or hold **A**, plug USB, and `load` from gdb. `flash-dfu-full.sh` flashes
-SoftDevice, bootloader and app over serial DFU.
+Profile flags are declared at the top of `firmware/application/Makefile`
+(`ENABLE_HF15`, `ENABLE_ICLASS`, `ENABLE_ST25TB_EMULATE`, …); each is `0` by default and
+adds **zero** flash/RAM when off. `ENABLE_ICLASS=1` requires `ENABLE_HF15=1` (it shares
+the NFC-V RC522-SDR transport).
 
-Standalone modes are excluded by default to shrink the image; opt in to the
-ones you want. Copy
-[`firmware/standalone_modes.mk.sample`](firmware/standalone_modes.mk.sample)
-to `firmware/standalone_modes.mk` (gitignored) and edit it for a setting
-that persists across builds, or override just one build with an env var
-prefix, e.g. `STANDALONE_AUTOCLONE=1 ./build.sh`. See
-[`CONTRIBUTING STANDALONE.md`](firmware/application/src/standalone_modes/CONTRIBUTING%20STANDALONE.md#3-add-to-the-makefile).
+Build artifacts land in `firmware/objects/`. DFU packaging (app-only) follows the
+upstream `build.sh` flow (`fwident.py stamp/verify` + `nrfutil nrf5sdk-tools pkg
+generate` signed with `resource/dfu_key/chameleon.pem`, the public upstream DFU key).
 
-## Revert to stock
+### Flash budget
 
-You don't need to change the bootloader to run stock firmware — this fork's
-bootloader is a superset of the stock one. Just flash the stock **app** through
-it: enter serial DFU (hold button B, plug USB) and push the upstream app zip
-with `nrfutil` or any stock DFU flasher. Full steps in
-[`firmware/tools/RECOVERY_BUILD.md`](firmware/tools/RECOVERY_BUILD.md).
+The application FLASH region is 577,536 B. The trunk build leaves ample room; the full
+`ENABLE_HF15=1 ENABLE_ICLASS=1` build is ~572 KB (~4–5 KB free), so further always-on
+features must watch the ceiling — hence the profile flags.
 
-Details and the recovery-image build are documented in
-[`firmware/tools/RECOVERY_BUILD.md`](firmware/tools/RECOVERY_BUILD.md).
+---
 
-## Client
+## Command-ID registry
 
-The Python CLI lives in `software/script`.
+`docs/unified/COMMAND_ID_REGISTRY.{json,md}` is the single source of truth for the
+merged command space, generated by `docs/unified/tools/registry_gen.py` from **both**
+forks' real `data_cmd.h`, with a curated overlay that renumbers the colliding IDs.
+Regenerate / validate:
+
+```sh
+git show cuu/main:firmware/application/src/data_cmd.h > /tmp/cuu_data_cmd.h
+python -I docs/unified/tools/registry_gen.py \
+  --nieldk firmware/application/src/data_cmd.h \
+  --cuu /tmp/cuu_data_cmd.h --outdir docs/unified          # add --check to fail on collisions
+```
+
+nieldk numbering is authoritative; the overlay renumbers cuu's colliders and records
+the mapping.
+
+---
+
+## iCLASS / Picopass crypto
+
+The legacy iCLASS key diversification (`hash0` + single-DES KDF) and stream-cipher MAC
+are ported from the GPL **loclass** implementation (via Proxmark3) into
+`firmware/application/src/rfid/reader/hf/iclass_crypto.c`, with the single-DES taken
+from this tree's own `ulc_3des` core. The port is **host-validated** against loclass's
+known-answer tests (the `hash0` table, the DES check, and the "Dismantling iClass" MAC
+vector, plus end-to-end key diversification):
+
+```sh
+cd firmware/application/src
+gcc -I. -o /tmp/ictest \
+  ../../../docs/unified/port-staging/iclass-crypto/host_test.c \
+  rfid/crypto/ulc_3des.c && /tmp/ictest        # -> ALL PASS
+```
+
+The upstream reference files are kept under
+`docs/unified/port-staging/iclass-crypto/reference/` with their original license/IP
+notices. Wiring the `READCHECK`/`CHECK` authenticated-read command on top of this crypto
+is the next (hardware-gated) increment.
+
+---
+
+## Repository layout
 
 ```
-cd software/script
-python3 -m pip install -r requirements.txt
-python3 chameleon_cli_main.py
+firmware/            nRF52840 application + vendored nRF5 SDK + SoftDevice
+  application/        the firmware; src/ holds the merged reader/emulation stacks
+software/            host-side scripts, smoke tests, and tools
+docs/unified/        command-ID registry, port plans, reconciliation notes, staging
+resource/            DFU key + other build resources
 ```
 
-Connect over USB or BLE from the `hw connect` command. Run `hw info` to see
-the running firmware and build.
+---
 
-## Versioning
+## License & lineage
 
-Device version is derived at build time from `git describe` against `v*.*` tags
-(`firmware/Makefile.defs`). Releases are tagged `vMAJOR.MINOR`, and `hw info`
-reports the tag plus the short commit.
+GPL-3.0, inherited from the upstream chain. This project is a third-order fork:
 
-## Commands
+- **RfidResearchGroup / ChameleonUltra** — original (GPLv3).
+- **nieldk / ChameleonUltra** ("Phreakbyte") — trunk this project builds on (GPLv3).
+- **SecLabz / ChameleonUnleashed** — source of the ported HF stack (GPLv3).
+- **loclass** (© 2014 Martin Holst Swende) and **Proxmark3** — source of the iCLASS
+  cipher / key diversification, algorithm from Garcia, de Koning Gans, Verdult & Meriac,
+  *"Dismantling iClass and iClass Elite"*.
 
-A complete list and arguments for all CLI commands in this fork.
-[`docs/command.md`](docs/command.md).
-
-## Credits and license
-
-Phreakbyte is built on the work of the
-[RfidResearchGroup ChameleonUltra](https://github.com/RfidResearchGroup/ChameleonUltra)
-project and its contributors. Thanks to Iceman and the RRG team. The detachment
-into a standalone project was made with their knowledge.
-
-### Logitech Unifying / ESB research
-
-The Logitech Unifying and ESB tooling in Phreakbyte builds directly on the work
-of **Marcus Mengs ([mame82](https://github.com/mame82))**, who discovered the
-Unifying wireless vulnerabilities (CVE-2019-13052, -13053, -13054, -13055) and
-wrote [LOGITacker](https://github.com/mame82/LOGITacker) and munifying. The
-pairing key derivation, encrypted-keyboard decryption, and HID keymap are ported
-from LOGITacker, and parts of this work were done in close collaboration with
-Marcus. Earlier foundations it rests on: Bastille Research's MouseJack
-(Marc Newlin) and KeyKeriki (Thorsten Schröder and Max Moser).
-
-This project is licensed under the **GNU General Public License v3.0**. Upstream
-copyright notices and `AUTHORS.md` are preserved. See [`LICENSE`](LICENSE).
+All ported code retains its upstream copyright and license headers. This tree adds the
+unification layer (command registry, build profiles, cross-fork ports) on top.

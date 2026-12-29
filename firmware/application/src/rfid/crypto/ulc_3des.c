@@ -222,6 +222,16 @@ static void tdes_ecb_decrypt(const tdes_ctx_t *ctx, const uint8_t in[8], uint8_t
     memcpy(out, t, 8);
 }
 
+// Single-DES ECB block encrypt, exposed for the iCLASS key-diversification port
+// (loclass diversifyKey -> mbedtls_des_crypt_ecb). Reuses the same DES core as the
+// Ultralight-C 3DES path, so it adds no new crypto tables.
+void ulc_des_ecb_encrypt(uint8_t out[8], const uint8_t in[8], const uint8_t key[8]) {
+    des_ctx_t ctx;
+    des_init_sp();
+    des_setkey(&ctx, key);
+    des_crypt_block(&ctx, in, out, 0);
+}
+
 void ulc_tdes_enc_cbc(uint8_t *out, const uint8_t *in, size_t len, const uint8_t key[16], uint8_t iv[8]) {
     if (len % 8) {
         return;
