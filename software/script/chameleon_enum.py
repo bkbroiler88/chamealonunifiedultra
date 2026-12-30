@@ -136,6 +136,7 @@ class Command(enum.IntEnum):
     HF15_DUMP = 2308             # ISO15693 full dump (deferred increment)
     HF15_SECURITY = 2309         # ISO15693 block security status
     HF15_RAW = 2314              # batch of raw ISO15693 frames over one field
+    ST25TB_WRITE_BLOCK = 2311    # ST25TB/SRIX guarded single-block write (cuu; behind CONFIG_ENABLE_ST25TB_BLOCK)
     ICLASS_READ_CSN = 2315       # iCLASS/Picopass CSN read (unified; behind CONFIG_ENABLE_ICLASS)
     ICLASS_AUTH_READ = 2316      # iCLASS legacy Standard-key auth + block read (unified; behind CONFIG_ENABLE_ICLASS)
     ICLASS_DECODE_WIEGAND = 2317 # decode an 8-byte credential block -> Wiegand PACS (unified; behind CONFIG_ENABLE_ICLASS)

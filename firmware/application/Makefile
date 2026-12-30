@@ -89,6 +89,7 @@ ENABLE_HF14B_SCAN          ?= 1   # enabled by default (hf 14b scan + hf st25tb 
 ENABLE_HF15                ?= 0   # disabled by default (ISO15693/NFC-V reader port; shares nfcb_reader.c SDR -> requires ENABLE_HF14B_SCAN=1)
 ENABLE_ICLASS              ?= 0   # disabled by default (iCLASS/Picopass reader; CSN read. Shares the HF15 RC522-SDR transport -> requires ENABLE_HF15=1)
 ENABLE_ST25TB_EMULATE      ?= 0   # disabled by default (ST25TB tag emulation port; ~12KB flash)
+ENABLE_ST25TB_BLOCK        ?= 0   # disabled by default (ST25TB/SRIX single-block reader WRITE; safe EEPROM blocks only, counter/OTP/system + tear-off separate; rides the ST25TB read path -> requires ENABLE_HF14B_SCAN=1)
 ST25TB_REPAIR              ?= 0   # CRC repair of damaged reader requests; +~10KB flash
                                   # REAL ULTRA HARDWARE ONLY. The field-presence poll in nfc_st25tb_radio.c
                                   # toggles HF_ANT_SEL roughly every 15ms while idle (every 200ms once a
@@ -116,6 +117,7 @@ CFLAGS += -DCONFIG_ENABLE_HF14B_SCAN=$(ENABLE_HF14B_SCAN)
 CFLAGS += -DCONFIG_ENABLE_HF15=$(ENABLE_HF15)
 CFLAGS += -DCONFIG_ENABLE_ICLASS=$(ENABLE_ICLASS)
 CFLAGS += -DCONFIG_ENABLE_ST25TB_EMULATE=$(ENABLE_ST25TB_EMULATE)
+CFLAGS += -DCONFIG_ENABLE_ST25TB_BLOCK=$(ENABLE_ST25TB_BLOCK)
 CFLAGS += -DCONFIG_ST25TB_REPAIR=$(ST25TB_REPAIR)
 CFLAGS += -DCONFIG_STANDALONE_U2F=$(STANDALONE_U2F)
 CFLAGS += -DCONFIG_STANDALONE_USB_NET=$(STANDALONE_USB_NET)

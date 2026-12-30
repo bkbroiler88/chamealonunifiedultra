@@ -745,6 +745,20 @@ static data_frame_tx_t *cmd_processor_st25tb_scan(uint16_t cmd, uint16_t status,
     }
     return data_frame_make(cmd, STATUS_HF_TAG_OK, payload_len, payload);
 }
+#if CONFIG_ENABLE_ST25TB_BLOCK
+/* ST25TB/SRIX guarded single-block WRITE. Request: uid[8] | block | expected[4]
+ * | new[4] (17 bytes). Reply: the 4 read-back bytes; STATUS_HF_TAG_OK only when
+ * the read-back matches new. General EEPROM blocks only -- see st25tb_reader.c. */
+static data_frame_tx_t *cmd_processor_st25tb_write(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (length < 8 + 1 + 4 + 4) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    uint8_t out[4];
+    uint16_t out_len = 0;
+    status = st25tb_reader_write_block(data, out, &out_len);
+    return data_frame_make(cmd, status, out_len, out);
+}
+#endif
 static data_frame_tx_t *cmd_processor_hf14b_cts_dump(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
     uint8_t payload[7 + 32 * 2]; /* pc|fc|uid[4]|count | up to 32 blocks (CTS512B) * 2 */
     uint16_t payload_len = 0;
@@ -6116,6 +6130,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
 #if CONFIG_ENABLE_HF14B_SCAN
     {    DATA_CMD_HF14B_SCAN,                   before_reader_run,           cmd_processor_hf14b_scan,                    NULL                   },
     {    DATA_CMD_ST25TB_SCAN,                  before_reader_run,           cmd_processor_st25tb_scan,                   NULL                   },
+#if CONFIG_ENABLE_ST25TB_BLOCK
+    {    DATA_CMD_ST25TB_WRITE_BLOCK,           before_reader_run,           cmd_processor_st25tb_write,                  NULL                   },
+#endif
     {    DATA_CMD_HF14B_CTS_DUMP,               before_reader_run,           cmd_processor_hf14b_cts_dump,                NULL                   },
     {    DATA_CMD_HF14B_4_READER_APDU,          before_reader_run,           cmd_processor_hf14b_4_reader_apdu,           NULL                   },
     {    DATA_CMD_HF14B_4_EMRTD_BAC,            before_reader_run,           cmd_processor_hf14b_4_emrtd_bac,             NULL                   },

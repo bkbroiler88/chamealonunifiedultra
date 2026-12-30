@@ -16,3 +16,18 @@
  * short read is visible without a separate status field.
  */
 uint16_t st25tb_reader_scan(uint8_t *out, uint16_t *out_len);
+
+#if CONFIG_ENABLE_ST25TB_BLOCK
+/* Guarded single-block WRITE for the ST25TB/SRIX family (reader side), ported
+ * from ChameleonUnleashed's st25tb_reader.c write path. Scope-limited to general
+ * EEPROM blocks: counter/OTP (low blocks) and the system block have one-time-
+ * programmable semantics and are deferred to the tear-off port, which handles
+ * them deliberately -- a write to one of those returns STATUS_NOT_IMPLEMENTED.
+ *
+ * Request wire: uid[8] | block[1] | expected_old[4] | new[4]  (17 bytes).
+ * Verifies the tag UID matches, that the current block equals expected_old
+ * (no blind overwrite), no-ops when new == current, writes (ST25TB WRITE_BLOCK
+ * 0x09), holds the field for the programming time, then reads the block back.
+ * out: the 4 read-back bytes. STATUS_HF_TAG_OK only when the read-back == new. */
+uint16_t st25tb_reader_write_block(const uint8_t *data, uint8_t *out, uint16_t *out_len);
+#endif
