@@ -1,12 +1,12 @@
 {
   "meta": {
-    "generated": "2026-12-27T22:53:48Z",
+    "generated": "2026-12-29T16:50:12Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 281,
+      "nieldk": 282,
       "cuu": 198,
-      "registry_total": 302
+      "registry_total": 303
     }
   },
   "profiles": {
@@ -1160,6 +1160,15 @@
     {
       "symbol": "DATA_CMD_ICLASS_READ_CSN",
       "id": 2315,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "iclass",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ICLASS_AUTH_READ",
+      "id": 2316,
       "range": "hf_reader",
       "origin": "nieldk",
       "status": "active",

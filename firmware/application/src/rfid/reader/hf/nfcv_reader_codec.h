@@ -21,3 +21,8 @@ size_t nfcv_reader_decode_iq_checked(const uint8_t *samples, size_t count, uint8
 typedef bool (*nfcv_crc_check_fn)(const uint8_t *data, uint16_t len);
 size_t nfcv_reader_decode_iq_crc(const uint8_t *samples, size_t count, uint8_t *frame,
     size_t capacity, unsigned *offset, bool *crc_error, nfcv_crc_check_fn check);
+
+/* Decode a single-subcarrier reply WITHOUT CRC validation (iCLASS READCHECK
+ * e-purse and CHECK card-MAC replies carry no CRC). Returns the frame length. */
+size_t nfcv_reader_decode_iq_raw(const uint8_t *samples, size_t count, uint8_t *frame,
+    size_t capacity, unsigned *offset, bool *crc_error);

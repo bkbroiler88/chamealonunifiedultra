@@ -181,6 +181,7 @@
 
 // --- iCLASS / Picopass reader (unified-new; behind CONFIG_ENABLE_ICLASS, requires ENABLE_HF15 transport) ---
 #define DATA_CMD_ICLASS_READ_CSN                  (2315)  /* ACTALL->IDENTIFY->SELECT->READ blk0 -> 8-byte CSN (unified) */
+#define DATA_CMD_ICLASS_AUTH_READ                 (2316)  /* legacy Standard-key auth (READCHECK->MAC->CHECK) + read one block (unified) */
 
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)

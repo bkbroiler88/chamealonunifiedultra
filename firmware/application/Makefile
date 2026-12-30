@@ -67,6 +67,13 @@ GDB_GATEWAY_PKT            ?= 0x200   # RSP PacketSize; raise (e.g. 0x800) for f
 STANDALONE_U2F             ?= 0   # disabled by default (FIDO U2F over NFC; needs micro-ecc)
 STANDALONE_USB_NET         ?= 0   # disabled by default (USB Ethernet; swaps the USB stack to TinyUSB + lwIP, needs ../fetch_usbnet_deps.sh)
 STANDALONE_ACR122U         ?= 0   # disabled by default (ACR122U-style PC/SC MIFARE reader emulation over USB CCID; swaps the USB stack to TinyUSB, no lwIP; needs ../fetch_usbnet_deps.sh; cannot combine with STANDALONE_USB_NET yet -- experimental, no real-hardware PC/SC testing yet)
+# The iCLASS reader profile is flash-tight (HF15 reader+emul + the legacy cipher).
+# Drop the ~21 KB embedded UF2 flasher for it by default -- updates still work over
+# WebSerial DFU. Must precede the FLASHER ?= 1 below so this wins; pass FLASHER=1
+# explicitly to override.
+ifeq ($(strip $(ENABLE_ICLASS)),1)
+FLASHER                   ?= 0
+endif
 FLASHER                   ?= 1   # hw flasher: standalone UF2 drive for app/bootloader updates (~21 KB, uses the debug log ring)
 USB_MSC_DATA              ?= 0   # disabled by default (read-only USB drive with the stored standalone results, MODExx.BIN; nRF SDK USB stack only, cannot combine with STANDALONE_USB_NET/STANDALONE_ACR122U)
 STANDALONE_ZIGBEE          ?= 0   # disabled by default (passive 802.15.4 receive in SoftDevice timeslots)

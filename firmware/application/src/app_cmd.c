@@ -1520,6 +1520,27 @@ static data_frame_tx_t *cmd_processor_iclass_read_csn(uint16_t cmd, uint16_t sta
     hf_radio_close();
     return data_frame_make(cmd, status, size, output);
 }
+
+// iCLASS authenticated read with the leaked legacy Standard key. Request:
+// [0] = block (default 7 = AA1 credential), [1] = keytype (0 debit / non-zero
+// credit, optional). Runs READCHECK -> reader MAC -> CHECK -> READ block; reply
+// is a 30-byte struct (flags, block, CSN, e-purse, card MAC, block data).
+static data_frame_tx_t *cmd_processor_iclass_auth_read(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (get_device_mode() != DEVICE_MODE_READER) {
+        return data_frame_make(cmd, STATUS_DEVICE_MODE_ERROR, 0, NULL);
+    }
+    uint8_t block = (length >= 1) ? data[0] : 7u;
+    uint8_t keytype = (length >= 2) ? data[1] : 0u;
+    if (!hf_radio_open()) {
+        hf_radio_close();
+        return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
+    }
+    uint8_t output[32];
+    uint16_t size = 0;
+    status = iclass_reader_auth_read(block, keytype, output, &size);
+    hf_radio_close();
+    return data_frame_make(cmd, status, size, output);
+}
 #endif
 
 // Native MF1_BATCH (2042): batches per-entry key-check (mode 0) or sector-read
@@ -6061,6 +6082,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
 #endif
 #if CONFIG_ENABLE_ICLASS
     {    DATA_CMD_ICLASS_READ_CSN,              NULL,                        cmd_processor_iclass_read_csn,               NULL                   },
+    {    DATA_CMD_ICLASS_AUTH_READ,             NULL,                        cmd_processor_iclass_auth_read,              NULL                   },
 #endif
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },

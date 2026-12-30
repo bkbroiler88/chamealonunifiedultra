@@ -104,7 +104,7 @@ PROFILE = {
     "MF1_UID_SPECIAL":"mf1_autopwn","MF1_BATCH":"mf1_autopwn","MF1_COLLECT_CANCELLABLE":"mf1_autopwn",
     "NFCA_WRITE_USER_UNIT":"mf1_autopwn","TYPE2_READ":"mf1_autopwn","TYPE2_AUTH_READ":"mf1_autopwn",
     # iCLASS / Picopass reader (unified-new; not in either fork)
-    "ICLASS_READ_CSN":"iclass",
+    "ICLASS_READ_CSN":"iclass","ICLASS_AUTH_READ":"iclass",
     # sniffing
     "HF14A_SNIFF_LIVE":"nfc_sniff",
     # cuu DESFire reader (distinct from nieldk's 6012/6013 path) + images

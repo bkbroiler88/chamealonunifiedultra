@@ -147,3 +147,17 @@ size_t nfcv_reader_decode_iq_crc(const uint8_t *samples, size_t count, uint8_t *
         size_t capacity, unsigned *offset, bool *crc_error, nfcv_crc_check_fn check) {
     return decode_impl(samples, count, frame, capacity, offset, crc_error, check);
 }
+
+/* Accept any frame: used for iCLASS replies that carry no CRC (the e-purse from
+ * READCHECK and the 4-byte card MAC from CHECK), where the SOF/EOF framing still
+ * delimits the bytes but there is nothing to validate. */
+static bool nfcv_crc_accept_all(const uint8_t *d, uint16_t n) {
+    (void)d;
+    (void)n;
+    return true;
+}
+
+size_t nfcv_reader_decode_iq_raw(const uint8_t *samples, size_t count, uint8_t *frame,
+        size_t capacity, unsigned *offset, bool *crc_error) {
+    return decode_impl(samples, count, frame, capacity, offset, crc_error, nfcv_crc_accept_all);
+}
