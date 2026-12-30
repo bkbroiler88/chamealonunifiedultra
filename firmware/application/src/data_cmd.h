@@ -175,6 +175,8 @@
 #define DATA_CMD_HF15_INVENTORY                   (2300)  /* ISO15693 inventory -> DSFID + 8-byte UID (cuu) */
 #define DATA_CMD_HF15_GET_SYSTEM_INFO             (2301)  /* GET SYSTEM INFO -> geometry/DSFID/AFI (cuu) */
 #define DATA_CMD_HF15_READ_BLOCK                  (2302)  /* READ SINGLE/MULTIPLE BLOCK (cuu) */
+#define DATA_CMD_HF15_WRITE_BLOCK                 (2303)  /* guarded WRITE SINGLE BLOCK: uid,block,old[4],new[4] (cuu) */
+#define DATA_CMD_HF15_UNLOCK_PRIVACY              (2304)  /* SLIX/SLIX-L privacy unlock with 4-byte password (cuu) */
 #define DATA_CMD_HF15_DUMP                        (2308)  /* full block dump (cuu; deferred increment) */
 #define DATA_CMD_HF15_SECURITY                    (2309)  /* GET MULTIPLE BLOCK SECURITY STATUS (cuu) */
 #define DATA_CMD_HF15_RAW                         (2314)  /* batch of raw ISO15693 frames over one field (cuu) */
@@ -182,6 +184,7 @@
 // --- iCLASS / Picopass reader (unified-new; behind CONFIG_ENABLE_ICLASS, requires ENABLE_HF15 transport) ---
 #define DATA_CMD_ICLASS_READ_CSN                  (2315)  /* ACTALL->IDENTIFY->SELECT->READ blk0 -> 8-byte CSN (unified) */
 #define DATA_CMD_ICLASS_AUTH_READ                 (2316)  /* legacy Standard-key auth (READCHECK->MAC->CHECK) + read one block (unified) */
+#define DATA_CMD_ICLASS_DECODE_WIEGAND            (2317)  /* decode an 8-byte credential block -> Wiegand PACS (fc/cn/format), pure compute (unified) */
 
 #define DATA_CMD_HF14A_SET_FIELD_ON             (2100)
 #define DATA_CMD_HF14A_SET_FIELD_OFF            (2101)

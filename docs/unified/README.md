@@ -1,8 +1,9 @@
 # chameleon-unified
 
 One ChameleonUltra firmware source tree that merges three GPL-3.0 lineages, with a
-single canonical command-ID map and selectable build profiles (the nRF52840 flash
-cannot hold the full superset live at once).
+single canonical command-ID map. The whole HF/LF **card** stack fits live in one
+image; only the radio-attack suite (a deliberate scope cut) and the embedded
+FLASHER self-updater are traded off against the nRF52840 flash ceiling.
 
 - **Trunk / base:** [`nieldk/ChameleonUltra`](https://github.com/nieldk/ChameleonUltra)
   ("Phreakbyte"), `origin`. Chosen as trunk because it carries the hardest-to-
@@ -81,13 +82,16 @@ Superseded: cuu `ST25TB_GET/SET_SLOT_IMAGE` (4310/4311) — nieldk's
 
 ## Build profiles
 
-"Unified" = one tree, selectable builds — **not** one image with everything live.
-Profiles map to `Makefile` flags (the trunk already has ~30 `ENABLE_*/STANDALONE_*`
-→ `-DCONFIG_*` knobs with conditional `SRC_FILES`; new profiles extend that idiom).
-See the profile table and first-draft presets (`hf-depth`, `attack`,
-`everything-that-fits`) in [`COMMAND_ID_REGISTRY.md`](COMMAND_ID_REGISTRY.md).
-Final preset membership is gated by the flash ceiling and must be confirmed at
-link time.
+The whole HF/LF **card** stack fits live in one image — proven by the whole-stack
+build `ENABLE_HF15=1 ENABLE_ICLASS=1 ENABLE_ST25TB_EMULATE=1`: **text 570792 ·
+data 912 · bss 188032 → 571704 / 577536 B app region = ~5.8 KB free, links clean**.
+What the flash ceiling forces off is **not** card features but the `STANDALONE_*`
+radio-attack suite (ESB/Logitech, Zigbee/802.15.4, mouse-inject, promiscuous-RX —
+a deliberate scope cut) and the ~21 KB embedded FLASHER self-updater (redundant on
+a WebSerial-DFU device; `ENABLE_ICLASS=1` implies `FLASHER=0`). The remaining
+`ENABLE_*/STANDALONE_*` knobs map to `Makefile` flags → `-DCONFIG_*` with
+conditional `SRC_FILES`. See the profile table in
+[`COMMAND_ID_REGISTRY.md`](COMMAND_ID_REGISTRY.md).
 
 ## Status
 
@@ -98,13 +102,16 @@ link time.
 | ST25TB reconciled (IDs reserved, provenance, port plan) | **done** — see [`ST25TB_RECONCILIATION.md`](ST25TB_RECONCILIATION.md) |
 | HF15 / ISO15693 port plan | **done** (planned) — see [`HF15_PORT_PLAN.md`](HF15_PORT_PLAN.md) |
 | nRF toolchain + clean trunk compile | **done** — builds clean in WSL |
+| **whole HF/LF card stack in ONE image** | **done — links clean, ~5.8 KB free** — `ENABLE_HF15=1 ENABLE_ICLASS=1 ENABLE_ST25TB_EMULATE=1`: text 570792 · data 912 · bss 188032 → 571704 / 577536 B. HF15 (read/write/emulate/SLIX-unlock) + iCLASS (read/auth/Wiegand) + MF1 + autopwn + magic-write + Type-2 + DESFire + MFPlus + eMRTD + ST25TA + ST25TB (read+emulate) + SEOS + all LF, with attack radios + FLASHER off |
 | MF1 AutoPwn native ports | **6 landed** — READ_SECTOR, INSPECT, MAGIC_PROBE, UID_SET, TRAILER_SET, BLOCK0_SET (+5.9 KB flash / 0 RAM) |
 | MF1 reads HW-verified | **done** — READ_SECTOR + INSPECT on a clone Ultra (acdf9d8) vs a Flipper-emulated MFC-1K |
 | MF1 HW-verified (real card) | **4/6** — READ_SECTOR (all 16 sectors), INSPECT, MAGIC_PROBE (correct not-magic), TRAILER_SET (real write+restore, verified) on a real MFC-1K fob. UID_SET/BLOCK0_SET pending a magic card |
 | Type-2 (NTAG/Ultralight) ports | **2 ported** — TYPE2_READ (type2_commands.c module) + TYPE2_AUTH_READ (carved type2_auth.c), +1.4 KB flash / 0 RAM. **TYPE2_READ HW-verified** on the clone (fc08f281) vs a real NTAG215: GET_VERSION, READ (UID/lock/CC/NDEF pages), 32-byte SIGNATURE all correct; CHECK_TEARING cleanly surfaces the tag NAK. TYPE2_AUTH_READ needs a password-protected tag to exercise |
 | Remaining non-RF cuu ports | **3 landed, compile-clean** — MF1_UID_SPECIAL (2041, carved mf1_uid.c module), NFCA_WRITE_USER_UNIT (2030→2049) + MF1_MAINTENANCE (2039), both carved into mf1_magic_write.c reusing its guards + the exposed type2_auth helpers + a new `pcd_14a_reader_magic_unlock()` primitive. +5.3 KB flash / 0 RAM. Write modes DESTRUCTIVE + HW-unverified |
-| HF15 / NFC-V reader | **Read family HW-VERIFIED** behind `ENABLE_HF15`. Lifted cuu's iso15693 protocol layer + codec; added cuu's `nfcv_tx` level-emitter + an NFC-V capture (longer DMA guard, NFC-V I/Q buffer layout) to nieldk's `nfcb_reader.c` (NFC-B path untouched); `nfcv_glue.c` `hf_radio_exchange` + ported `nfcv_reader.c` (read family). +3.1 KB flash / +16 B RAM when enabled, 0 when off (default). HW: on the clone (b2ee7e6) vs a Flipper-emulated ISO15693 tag, the full read family is CRC-valid and matches the emulated tag byte-for-byte: INVENTORY (UID E0040102030405 06 + DSFID), GET_SYSTEM_INFO (DSFID/AFI/8 blocks x 4), READ_BLOCK, SECURITY, DUMP (all 8 blocks 00112233..1C1D1E1F, result=complete, unlocked), and RAW (raw inventory frame -> 12-byte reply). First net-new NFC-V capability (nieldk had none) proven on hardware. **NFC-V tag emulation HW-VERIFIED:** TAG_TYPE_SLIX_L/SLIX via cuu's nfcv_radio NFCT load-mod + nfc_15 handler, routed in tag_emulation.c's sense_switch parallel to 14A/ST25TB; +5.5 KB flash. The clone emulated a SLIX tag (slot set via SET_SLOT_TAG_TYPE) and a Flipper in NFC Read mode read it back with the matching UID. Default build (HF15 off) byte-identical (zero regression). So HF15 is complete on both sides (read + emulate). Remaining: WRITE/SLIX reader cmds + HF15_SET/GET_IMAGE (need a real writable NFC-V tag / STATUS_BUSY) |
+| HF15 / NFC-V reader | **Read family HW-VERIFIED** behind `ENABLE_HF15`. Lifted cuu's iso15693 protocol layer + codec; added cuu's `nfcv_tx` level-emitter + an NFC-V capture (longer DMA guard, NFC-V I/Q buffer layout) to nieldk's `nfcb_reader.c` (NFC-B path untouched); `nfcv_glue.c` `hf_radio_exchange` + ported `nfcv_reader.c` (read family). +3.1 KB flash / +16 B RAM when enabled, 0 when off (default). HW: on the clone (b2ee7e6) vs a Flipper-emulated ISO15693 tag, the full read family is CRC-valid and matches the emulated tag byte-for-byte: INVENTORY (UID E0040102030405 06 + DSFID), GET_SYSTEM_INFO (DSFID/AFI/8 blocks x 4), READ_BLOCK, SECURITY, DUMP (all 8 blocks 00112233..1C1D1E1F, result=complete, unlocked), and RAW (raw inventory frame -> 12-byte reply). First net-new NFC-V capability (nieldk had none) proven on hardware. **NFC-V tag emulation HW-VERIFIED:** TAG_TYPE_SLIX_L/SLIX via cuu's nfcv_radio NFCT load-mod + nfc_15 handler, routed in tag_emulation.c's sense_switch parallel to 14A/ST25TB; +5.5 KB flash. The clone emulated a SLIX tag (slot set via SET_SLOT_TAG_TYPE) and a Flipper in NFC Read mode read it back with the matching UID. Default build (HF15 off) byte-identical (zero regression). So HF15 is complete on both sides (read + emulate). **WRITE/SLIX reader cmds now ported** (host-built, HW-gated): `HF15_WRITE_BLOCK` (2303 — guarded WRITE SINGLE BLOCK: GET_SYSTEM_INFO geometry + read-security lock/no-op check + write + read-back verify) and `HF15_UNLOCK_PRIVACY` (2304 — SLIX GET_RANDOM→SET_PASSWORD, password XOR'd against the random reply), both ported verbatim from cuu `nfcv_reader.c` reusing in-tree helpers, +952 B flash / 0 RAM. On-tag write/unlock is HW-gated (needs a writable NFC-V / SLIX tag). Remaining: HF15_SET/GET_IMAGE |
 | Picopass / iCLASS reader — Increment 1 (CSN read) | **built, compile-clean, HW-UNVERIFIED** behind `ENABLE_ICLASS` (requires `ENABLE_HF15`). `DATA_CMD_ICLASS_READ_CSN=2315`: ACTALL→IDENTIFY→SELECT→READ-blk0 over the shared HF15 RC522-SDR transport (reader→card = ISO15693 1-of-4 PPM `nfcv_reader_encode`; card→reader = single-subcarrier fc/32, decoded by the new behavior-preserving `nfcv_reader_decode_iq_crc` with the iCLASS CRC). New `rfid/iso15693/iclass_crc.c` (validated vs real Proxmark vectors) + `rfid/reader/hf/iclass_reader.c`; frames verbatim from Proxmark `iclass.c`. `ENABLE_ICLASS=1 ENABLE_HF15=1` builds clean (text 572604, +624 B over HF15 reader+emul / 0 RAM); **default build byte-identical (text 558492, zero regression)**; registry 302 entries `--check` clean; host enum + `smoke_iclass.py`. HW-GATE (first flash step): confirm a real/emulated legacy iCLASS card answers single-subcarrier across the sequence + the no-CRC SELECT framing |
+| Picopass / iCLASS reader — Increment 3 (crypto + authenticated READ) | **host-validated, HW-UNVERIFIED** behind `ENABLE_ICLASS`. Ported the loclass/Proxmark key-diversification + reader-MAC crypto (`iclass_crypto.c` over `ulc_3des.c`'s DES-ECB) and wired `DATA_CMD_ICLASS_AUTH_READ=2316`: SELECT→e-purse READCHECK→`div_key=hash0(DES(CSN,master))`→`doMAC(cc_nr,div_key)`→CHECK→READ. **13/13 crypto KATs pass vs published loclass vectors** (DES `D6AD3CA619659E6B`, 9× hash0, reader MAC `1D49C9DA`, 2 diversification rows); CRC + frame LRC host-validated. `--gc-sections` keeps the crypto out of flash until auth is actually called. Builds clean; default build byte-identical (zero regression). HW-GATE: needs a legacy iCLASS card |
+| iCLASS Wiegand (PACS) decode | **host-validated** behind `ENABLE_ICLASS`. `DATA_CMD_ICLASS_DECODE_WIEGAND=2317` — pure compute: block-7 → Wiegand bitstream (strip leading zeros to the sentinel `1`, drop it on known credential lengths) → in-tree `wiegand.c unpack()` (40+ HID formats, parity-checked). Ported from Proxmark `cmdhficlass.c iclass_decode_credentials()`. Host KAT recovers FC/CN for H10301/H10306/C1K35S/SIE36/H10304 + passes non-sentinel data through. +544 B flash / 0 RAM |
 | Picopass / iCLASS reader — FSK de-risk spike | **done (GO)** — see [`PICOPASS_FSK_DERISK.md`](PICOPASS_FSK_DERISK.md). The port plan's "new FSK demodulator is the blocker" premise was wrong: legacy iCLASS replies single-subcarrier fc/32 (SOF 0x1D/EOF 0xB8), already decoded by the HF15 `nfcv_reader_codec`, and the reader selects single vs dual(FSK) subcarrier via request flag bit 0. FSK is now a contingency port, not a blocker. Host-validated (no flash): CRC-16/ICLASS ported (poly 0x1021/init 0x4807, 3 independent impls agree, residue 0, `check("123456789")=0x5D04`) + single-subcarrier framing round-trip, `./spike` ALL PASS (`port-staging/picopass-fsk-spike/`, commit bb2a64bf). Reader port re-scoped to a command-layer+CRC+timing port on proven transport; Increment 1 (CSN read) is the first HW-gated step |
 | Entangled MF1 family | **MF1_BATCH (2042) only — reimplemented natively, HW-verified** (batched key-check / sector-read over one held RF field, on auth_key_use_522_hw + MF1_READ_SECTOR; no classic_batch.c / nfca_session / mux). +432 B flash / 0 RAM. HW test on the clone (df1469bb) vs the blue MFC-1K fob: mode-0 key-check reports per-entry KEY OK / AUTH FAIL and continues past a failed auth; mode-1 sector-read matches the per-command READ_SECTOR output byte-for-byte. The other three (DARKSIDE_STEP, COLLECT_OBSERVATIONS/_CANCELLABLE, CAPTURE_SESSION) are **NOT ported**: nieldk already has native one-shot DARKSIDE/NESTED/HARDNESTED/CHECK_KEYS attacks, so they would only add cuu's parallel session subsystem for duplicate capability |
 
@@ -179,10 +186,16 @@ stays parked until the pipeline work is signed off.
 - SEOS (`TAG_TYPE_SEOS` + `nfc_seos.c`) is **upstream** — present in all three
   forks; do not duplicate it.
 
-## Next phases (after Phase 0)
+## Next phases
 
-1. **ST25TB tear-off** wiring + compile + clone-HW verify (first compiled port).
-2. **ISO15693 / HF15** — lift cuu's radio-independent `rfid/iso15693/*` protocol
-   layer onto nieldk's NFCT sense/activate plumbing; the capability nieldk lacks.
-3. **Live HF14A/HF15 sniffing** + cuu's deep MF1 autopwn.
+The HF/LF card stack is ported and fits in one image (table above). The frontier
+is now HW verification and the RF-TX / capture deltas:
+
+1. **HW verification pass** off a whole-stack DFU: gen1 magic-write batch
+   (`MAGIC_PROBE`/`UID_SET`/`BLOCK0_SET` — magic card now on hand), iCLASS
+   auth-read (legacy iCLASS card), HF15 write + SLIX unlock (writable NFC-V/SLIX
+   tag). Each behind an explicit per-flash go-ahead, on the clone Ultra only.
+2. **ST25TB tear-off / write** — the dedicated RF-TX sub-project (read + emulate
+   already landed).
+3. **Live HF14A/HF15 sniffing** + iCLASS emulation + Elite/SE key support.
 4. (Deferred) cuu's Rust CLI + web app — orthogonal to firmware capability.

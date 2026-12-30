@@ -665,7 +665,8 @@ ifeq ($(strip $(ENABLE_ICLASS)),1)
   SRC_FILES +=\
     $(PROJ_DIR)/rfid/iso15693/iclass_crc.c \
     $(PROJ_DIR)/rfid/reader/hf/iclass_crypto.c \
-    $(PROJ_DIR)/rfid/reader/hf/iclass_reader.c
+    $(PROJ_DIR)/rfid/reader/hf/iclass_reader.c \
+    $(PROJ_DIR)/rfid/reader/hf/iclass_wiegand.c
 endif
 # ST25TB emulation shares only the ISO15693 CRC (now inlined), not the 14B
 # reader, so it builds independently of ENABLE_HF14B_SCAN.

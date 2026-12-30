@@ -52,6 +52,7 @@
 #endif
 #if CONFIG_ENABLE_ICLASS
 #include "iclass_reader.h"
+#include "iclass_wiegand.h"
 #include "hf_radio.h"
 #endif
 #if CONFIG_ENABLE_HF14B_SCAN
@@ -1497,6 +1498,44 @@ static data_frame_tx_t *cmd_processor_hf15_raw(uint16_t cmd, uint16_t status, ui
     hf_radio_close();
     return data_frame_make(cmd, status, size, output);
 }
+
+// HF15_WRITE_BLOCK: guarded WRITE SINGLE BLOCK. Request uid[8] + block(1) +
+// expected_old[4] + new[4] = 17 bytes; reply = 4 read-back bytes. Opens the SDR
+// frontend, writes, closes. Needs a real writable NFC-V tag to exercise.
+static data_frame_tx_t *cmd_processor_hf15_write(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (get_device_mode() != DEVICE_MODE_READER) {
+        return data_frame_make(cmd, STATUS_DEVICE_MODE_ERROR, 0, NULL);
+    }
+    if (length < 17) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    if (!hf_radio_open()) {
+        hf_radio_close();
+        return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
+    }
+    uint8_t output[8];
+    uint16_t size = 0;
+    status = nfcv_write_block(data, output, &size);
+    hf_radio_close();
+    return data_frame_make(cmd, status, size, output);
+}
+
+// HF15_UNLOCK_PRIVACY: SLIX/SLIX-L privacy unlock with a 4-byte password.
+static data_frame_tx_t *cmd_processor_hf15_unlock(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (get_device_mode() != DEVICE_MODE_READER) {
+        return data_frame_make(cmd, STATUS_DEVICE_MODE_ERROR, 0, NULL);
+    }
+    if (length < 4) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    if (!hf_radio_open()) {
+        hf_radio_close();
+        return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
+    }
+    status = nfcv_unlock_privacy(data);
+    hf_radio_close();
+    return data_frame_make(cmd, status, 0, NULL);
+}
 #endif
 
 #if CONFIG_ENABLE_ICLASS
@@ -1540,6 +1579,39 @@ static data_frame_tx_t *cmd_processor_iclass_auth_read(uint16_t cmd, uint16_t st
     status = iclass_reader_auth_read(block, keytype, output, &size);
     hf_radio_close();
     return data_frame_make(cmd, status, size, output);
+}
+
+// Decode an 8-byte iCLASS credential block (e.g. block 7 from AUTH_READ) into
+// Wiegand PACS fields. Pure compute -- no RF, no reader mode -- so it works on
+// any block bytes the host already has. Reply (23 bytes): [0] valid, [1] bit
+// length, [2] format, [3..6] facility BE32, [7..14] card BE64, [15..18] issue
+// BE32, [19..22] oem BE32.
+static data_frame_tx_t *cmd_processor_iclass_decode_wiegand(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (length < 8) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    iclass_pacs_t pacs;
+    (void)iclass_wiegand_decode(data, &pacs);
+    uint8_t out[23];
+    out[0] = pacs.valid ? 1u : 0u;
+    out[1] = pacs.length;
+    out[2] = pacs.format;
+    out[3] = (pacs.facility_code >> 24) & 0xFF;
+    out[4] = (pacs.facility_code >> 16) & 0xFF;
+    out[5] = (pacs.facility_code >> 8) & 0xFF;
+    out[6] = pacs.facility_code & 0xFF;
+    for (int i = 0; i < 8; i++) {
+        out[7 + i] = (pacs.card_number >> (8 * (7 - i))) & 0xFF;
+    }
+    out[15] = (pacs.issue_level >> 24) & 0xFF;
+    out[16] = (pacs.issue_level >> 16) & 0xFF;
+    out[17] = (pacs.issue_level >> 8) & 0xFF;
+    out[18] = pacs.issue_level & 0xFF;
+    out[19] = (pacs.oem >> 24) & 0xFF;
+    out[20] = (pacs.oem >> 16) & 0xFF;
+    out[21] = (pacs.oem >> 8) & 0xFF;
+    out[22] = pacs.oem & 0xFF;
+    return data_frame_make(cmd, STATUS_HF_TAG_OK, sizeof(out), out);
 }
 #endif
 
@@ -6076,6 +6148,8 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_HF15_INVENTORY,               NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_GET_SYSTEM_INFO,         NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_READ_BLOCK,              NULL,                        cmd_processor_hf15,                          NULL                   },
+    {    DATA_CMD_HF15_WRITE_BLOCK,             NULL,                        cmd_processor_hf15_write,                    NULL                   },
+    {    DATA_CMD_HF15_UNLOCK_PRIVACY,          NULL,                        cmd_processor_hf15_unlock,                   NULL                   },
     {    DATA_CMD_HF15_SECURITY,                NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_DUMP,                    NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_RAW,                     NULL,                        cmd_processor_hf15_raw,                      NULL                   },
@@ -6083,6 +6157,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
 #if CONFIG_ENABLE_ICLASS
     {    DATA_CMD_ICLASS_READ_CSN,              NULL,                        cmd_processor_iclass_read_csn,               NULL                   },
     {    DATA_CMD_ICLASS_AUTH_READ,             NULL,                        cmd_processor_iclass_auth_read,              NULL                   },
+    {    DATA_CMD_ICLASS_DECODE_WIEGAND,        NULL,                        cmd_processor_iclass_decode_wiegand,         NULL                   },
 #endif
     {    DATA_CMD_MF1_WRITE_ONE_BLOCK,          before_hf_reader_run,        cmd_processor_mf1_write_one_block,           after_hf_reader_run    },
     {    DATA_CMD_MF0_ULC_AUTH,                 before_hf_reader_run,        cmd_processor_mf0_ulc_auth,                  after_hf_reader_run    },

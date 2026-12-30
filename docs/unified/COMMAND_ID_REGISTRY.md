@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-29T16:50:12Z`
+- Generated: `2026-12-30T16:30:42Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **282** · cuu commands: **198** · registry entries: **303**
+- nieldk commands: **285** · cuu commands: **198** · registry entries: **305**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -192,6 +192,8 @@ renumbered (table below).
 | 2300 | `DATA_CMD_HF15_INVENTORY` | trunk | active | hf15 |  |
 | 2301 | `DATA_CMD_HF15_GET_SYSTEM_INFO` | trunk | active | hf15 |  |
 | 2302 | `DATA_CMD_HF15_READ_BLOCK` | trunk | active | hf15 |  |
+| 2303 | `DATA_CMD_HF15_WRITE_BLOCK` | nieldk | active | hf15 |  |
+| 2304 | `DATA_CMD_HF15_UNLOCK_PRIVACY` | nieldk | active | hf15 |  |
 | 2305 | `DATA_CMD_ST25TB_INFO` | cuu | ported | st25tb_full |  |
 | 2306 | `DATA_CMD_ST25TB_READ_BLOCK` | cuu | ported | st25tb_full |  |
 | 2307 | `DATA_CMD_ST25TB_DUMP` | cuu | ported | st25tb_full |  |
@@ -200,10 +202,10 @@ renumbered (table below).
 | 2310 | `DATA_CMD_ST25TB_TEAROFF` | cuu | ported | st25tb_full |  |
 | 2311 | `DATA_CMD_ST25TB_WRITE_BLOCK` | cuu | ported | st25tb_full |  |
 | 2312 | `DATA_CMD_SLIX_PRIVACY_SCAN` | cuu | planned | hf15 |  |
-| 2313 | `DATA_CMD_HF15_WRITE_BLOCK` | cuu | planned | hf15 |  |
 | 2314 | `DATA_CMD_HF15_RAW` | trunk | active | hf15 |  |
 | 2315 | `DATA_CMD_ICLASS_READ_CSN` | nieldk | active | iclass |  |
 | 2316 | `DATA_CMD_ICLASS_AUTH_READ` | nieldk | active | iclass |  |
+| 2317 | `DATA_CMD_ICLASS_DECODE_WIEGAND` | nieldk | active | iclass |  |
 
 ### lf_reader
 

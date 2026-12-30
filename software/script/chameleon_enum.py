@@ -131,11 +131,14 @@ class Command(enum.IntEnum):
     HF15_INVENTORY = 2300        # ISO15693/NFC-V inventory (cuu; behind CONFIG_ENABLE_HF15)
     HF15_GET_SYSTEM_INFO = 2301  # ISO15693 get system info
     HF15_READ_BLOCK = 2302       # ISO15693 read single/multiple block
+    HF15_WRITE_BLOCK = 2303      # ISO15693 guarded write single block (cuu)
+    HF15_UNLOCK_PRIVACY = 2304   # SLIX/SLIX-L privacy unlock, 4-byte password (cuu)
     HF15_DUMP = 2308             # ISO15693 full dump (deferred increment)
     HF15_SECURITY = 2309         # ISO15693 block security status
     HF15_RAW = 2314              # batch of raw ISO15693 frames over one field
     ICLASS_READ_CSN = 2315       # iCLASS/Picopass CSN read (unified; behind CONFIG_ENABLE_ICLASS)
     ICLASS_AUTH_READ = 2316      # iCLASS legacy Standard-key auth + block read (unified; behind CONFIG_ENABLE_ICLASS)
+    ICLASS_DECODE_WIEGAND = 2317 # decode an 8-byte credential block -> Wiegand PACS (unified; behind CONFIG_ENABLE_ICLASS)
     HF14A_GET_CONFIG = 2200
     HF14A_SET_CONFIG = 2201
     HF14A_SNIFF = 2020

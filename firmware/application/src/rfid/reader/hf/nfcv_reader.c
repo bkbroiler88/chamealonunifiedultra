@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* ISO15693 / NFC-V reader command layer, ported from SecLabz/ChameleonUnleashed
  * nfcv_reader.c. exchange()/geometry()/read_security() and the command handler
- * are verbatim; RAW/WRITE/SLIX are deferred (they need extra helpers / a real
- * writable NFC-V tag). Rides a single primitive, hf_radio_exchange (nfcv_glue.c),
+ * are verbatim; RAW, WRITE SINGLE BLOCK and SLIX privacy unlock are now ported
+ * too (WRITE/unlock need a real writable NFC-V / SLIX tag to exercise on HW).
+ * Rides a single primitive, hf_radio_exchange (nfcv_glue.c),
  * over nieldk's RC522-SDR path. The HF_READER_* dump-snapshot pieces below are
  * copied from cuu's hf_reader.h (a self-contained static inline), so DUMP needs
  * neither cuu's hf_reader.c nor its full header. */
@@ -139,6 +140,87 @@ uint16_t nfcv_raw(uint16_t length, const uint8_t *data, uint8_t *output, uint16_
         offset += frame_length;
     }
     *complete = output[0] == count && offset == length;
+    return STATUS_HF_TAG_OK;
+}
+
+/* SLIX / SLIX-L privacy unlock, ported verbatim from cuu nfcv_reader.c.
+ * GET RANDOM NUMBER (0xB2) then SET PASSWORD (0xB3) with the 4-byte password
+ * XORed against the tag's random (RF order). One shared RF field, no host
+ * session retained. Password bytes are in RF order (match capture secrets). */
+uint16_t nfcv_unlock_privacy(const uint8_t password[4]) {
+    uint8_t random_request[] = {0x02, 0xb2, 0x04};
+    uint8_t reply[24];
+    size_t size;
+    uint16_t status = hf_radio_exchange(random_request, sizeof(random_request), 0, reply, sizeof(reply), &size);
+    if (status != STATUS_HF_TAG_OK) {
+        return status;
+    }
+    if (size != 5 || reply[0]) {
+        return STATUS_HF_ERR_STAT;
+    }
+    uint8_t request[] = {0x02, 0xb3, 0x04, 0x04, 0, 0, 0, 0};
+    for (unsigned index = 0; index < 4; index++) {
+        request[4 + index] = password[index] ^ reply[1 + index % 2];
+    }
+    status = hf_radio_exchange(request, sizeof(request), 0, reply, sizeof(reply), &size);
+    if (status == STATUS_HF_TAG_NO) {
+        return STATUS_MF_ERR_AUTH;
+    }
+    if (status != STATUS_HF_TAG_OK) {
+        return status;
+    }
+    return size == 3 && !reply[0] ? STATUS_HF_TAG_OK : STATUS_MF_ERR_AUTH;
+}
+
+/* WRITE SINGLE BLOCK (0x21), ported verbatim from cuu nfcv_reader.c. A guarded
+ * write: confirms geometry + that the block is unlocked and currently holds the
+ * caller-supplied expected contents, no-ops when new == old, writes, then reads
+ * back to verify. Request: uid[8], block, expected_old[4], new[4] (17 bytes).
+ * Reply: the 4 read-back bytes. Needs a real writable NFC-V tag to exercise. */
+uint16_t nfcv_write_block(const uint8_t *data, uint8_t *output, uint16_t *size) {
+    uint8_t reply[24];
+    size_t received;
+    unsigned blocks = 0;
+    unsigned width = 0;
+    uint16_t status = exchange(0x2b, data, 0, 1, reply, &received);
+    if (status != STATUS_HF_TAG_OK) {
+        return status;
+    }
+    if (!geometry(reply, received, data, NULL, &blocks, &width) || width != 4 || data[8] >= blocks) {
+        return STATUS_PAR_ERR;
+    }
+    status = read_security(data, data[8], reply, &received);
+    if (status != STATUS_HF_TAG_OK) {
+        return status;
+    }
+    if (reply[1] || memcmp(reply + 2, data + 9, 4)) {
+        return STATUS_CMD_ERR;
+    }
+    if (!memcmp(data + 9, data + 13, 4)) {
+        memcpy(output, data + 13, 4);
+        *size = 4;
+        return STATUS_HF_TAG_OK;
+    }
+    uint8_t frame[15] = {0x22, 0x21};
+    iso15693_uid_to_wire(frame + 2, data);
+    frame[10] = data[8];
+    memcpy(frame + 11, data + 13, 4);
+    status = hf_radio_exchange(frame, sizeof(frame), 0, reply, sizeof(reply), &received);
+    if (status != STATUS_HF_TAG_OK) {
+        return status;
+    }
+    if (received != 3 || reply[0]) {
+        return STATUS_HF_ERR_STAT;
+    }
+    status = exchange(0x20, data, data[8], 1, reply, &received);
+    if (status != STATUS_HF_TAG_OK) {
+        return status;
+    }
+    if (received != 7 || reply[0] || memcmp(reply + 1, data + 13, 4)) {
+        return STATUS_HF_ERR_STAT;
+    }
+    memcpy(output, reply + 1, 4);
+    *size = 4;
     return STATUS_HF_TAG_OK;
 }
 

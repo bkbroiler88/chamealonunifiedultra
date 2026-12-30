@@ -90,6 +90,7 @@ DROP = {
 PROFILE = {
     # ISO15693 / HF15
     "HF15_INVENTORY":"hf15","HF15_GET_SYSTEM_INFO":"hf15","HF15_READ_BLOCK":"hf15",
+    "HF15_UNLOCK_PRIVACY":"hf15",
     "HF15_DUMP":"hf15","HF15_SECURITY":"hf15","HF15_WRITE_BLOCK":"hf15","HF15_RAW":"hf15",
     "SLIX_PRIVACY_SCAN":"hf15","HF15_GET_IMAGE":"hf15","HF15_SET_IMAGE":"hf15",
     "HF15_SNIFF_LIVE":"hf15",
@@ -104,7 +105,7 @@ PROFILE = {
     "MF1_UID_SPECIAL":"mf1_autopwn","MF1_BATCH":"mf1_autopwn","MF1_COLLECT_CANCELLABLE":"mf1_autopwn",
     "NFCA_WRITE_USER_UNIT":"mf1_autopwn","TYPE2_READ":"mf1_autopwn","TYPE2_AUTH_READ":"mf1_autopwn",
     # iCLASS / Picopass reader (unified-new; not in either fork)
-    "ICLASS_READ_CSN":"iclass","ICLASS_AUTH_READ":"iclass",
+    "ICLASS_READ_CSN":"iclass","ICLASS_AUTH_READ":"iclass","ICLASS_DECODE_WIEGAND":"iclass",
     # sniffing
     "HF14A_SNIFF_LIVE":"nfc_sniff",
     # cuu DESFire reader (distinct from nieldk's 6012/6013 path) + images

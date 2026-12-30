@@ -1,12 +1,12 @@
 {
   "meta": {
-    "generated": "2026-12-29T16:50:12Z",
+    "generated": "2026-12-30T16:30:42Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 282,
+      "nieldk": 285,
       "cuu": 198,
-      "registry_total": 303
+      "registry_total": 305
     }
   },
   "profiles": {
@@ -1086,6 +1086,24 @@
       "notes": ""
     },
     {
+      "symbol": "DATA_CMD_HF15_WRITE_BLOCK",
+      "id": 2303,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_UNLOCK_PRIVACY",
+      "id": 2304,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
       "symbol": "DATA_CMD_ST25TB_INFO",
       "id": 2305,
       "range": "hf_reader",
@@ -1169,6 +1187,15 @@
     {
       "symbol": "DATA_CMD_ICLASS_AUTH_READ",
       "id": 2316,
+      "range": "hf_reader",
+      "origin": "nieldk",
+      "status": "active",
+      "profile": "iclass",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_ICLASS_DECODE_WIEGAND",
+      "id": 2317,
       "range": "hf_reader",
       "origin": "nieldk",
       "status": "active",
@@ -2703,15 +2730,6 @@
     {
       "symbol": "DATA_CMD_SLIX_PRIVACY_SCAN",
       "id": 2312,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_WRITE_BLOCK",
-      "id": 2313,
       "range": "hf_reader",
       "origin": "cuu",
       "status": "planned",
