@@ -76,3 +76,16 @@ bool nfcb_pcd_exchange_locate(const uint8_t *payload, size_t payload_len,
  * nfcv_reader_decode_iq. Used by the HF15 reader behind CONFIG_ENABLE_HF15. */
 bool nfcv_pcd_capture(const uint8_t *levels, size_t ticks, unsigned iq_samples);
 const uint8_t *nfcv_iq_samples(void);
+
+#if CONFIG_ENABLE_ST25TB_TEAROFF
+/* ST25TB counter tear-off carrier control (nfcb_reader.c). nfcb_tearoff_write()
+ * TXes an ST25TB WRITE command (cmd without CRC-B) in one radio timeslot and
+ * drops the carrier delay_us into the tag's write window, leaving the field OFF;
+ * nfcb_tearoff_field_on() restores it and reports the off duration in CPU cycles.
+ * Field must already be up via nfcb_open(). Behind CONFIG_ENABLE_ST25TB_TEAROFF. */
+bool nfcb_tearoff_write(const uint8_t *cmd, size_t cmd_len, uint32_t delay_us,
+                        uint32_t *req_to_off_cycles);
+void nfcb_tearoff_field_on(uint32_t *off_to_on_cycles);
+void nfcb_tearoff_field_off(void);
+bool nfcb_field_is_on(void);
+#endif

@@ -63,6 +63,9 @@
 #include "nfc_14b_emrtd_pace.h"
 #include "nfc_14b_emrtd_sm.h"
 #include "st25tb_reader.h"
+#if CONFIG_ENABLE_ST25TB_TEAROFF
+#include "st25tb_tearoff.h"
+#endif
 #include "cts_reader.h"
 #endif
 #if CONFIG_ENABLE_ST25TB_EMULATE
@@ -757,6 +760,67 @@ static data_frame_tx_t *cmd_processor_st25tb_write(uint16_t cmd, uint16_t status
     uint16_t out_len = 0;
     status = st25tb_reader_write_block(data, out, &out_len);
     return data_frame_make(cmd, status, out_len, out);
+}
+#endif
+#if CONFIG_ENABLE_ST25TB_TEAROFF
+/* ST25TB / SRIX counter tear-off. Request (20 B): format(0xA0|timing) | uid[8] |
+ * block | target LE[4] | mode(0 run / 4 reset-check) | adjustment_us |
+ * duration_ms LE[4]. Reply: the 64-byte result struct (st25tb_tearoff.h layout).
+ * Timing-critical + irreversible counter manipulation -- HW-gated to the clone. */
+static data_frame_tx_t *cmd_processor_st25tb_tearoff(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (length < ST25TB_TEAROFF_REQUEST_BYTES) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    uint8_t fmt = data[ST25TB_TEAROFF_REQUEST_FORMAT];
+    uint8_t mode = data[ST25TB_TEAROFF_REQUEST_MODE];
+    uint8_t adj = data[ST25TB_TEAROFF_REQUEST_ADJUSTMENT];
+    uint32_t target = (uint32_t)data[ST25TB_TEAROFF_REQUEST_TARGET] |
+        (uint32_t)data[ST25TB_TEAROFF_REQUEST_TARGET + 1] << 8 |
+        (uint32_t)data[ST25TB_TEAROFF_REQUEST_TARGET + 2] << 16 |
+        (uint32_t)data[ST25TB_TEAROFF_REQUEST_TARGET + 3] << 24;
+    uint32_t duration = (uint32_t)data[ST25TB_TEAROFF_REQUEST_DURATION] |
+        (uint32_t)data[ST25TB_TEAROFF_REQUEST_DURATION + 1] << 8 |
+        (uint32_t)data[ST25TB_TEAROFF_REQUEST_DURATION + 2] << 16 |
+        (uint32_t)data[ST25TB_TEAROFF_REQUEST_DURATION + 3] << 24;
+    if ((fmt & ~ST25TB_TEAROFF_REQUEST_TIMING) != ST25TB_TEAROFF_FORMAT ||
+            (mode != ST25TB_TEAROFF_MODE_RUN && mode != ST25TB_TEAROFF_MODE_RESET_CHECK) ||
+            duration < ST25TB_TEAROFF_MIN_DURATION_MS || duration > ST25TB_TEAROFF_MAX_DURATION_MS ||
+            adj > ST25TB_TEAROFF_MAX_ADJUSTMENT_US || target < ST25TB_TEAROFF_FLOOR ||
+            (mode == ST25TB_TEAROFF_MODE_RESET_CHECK && adj != 0)) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    st25tb_tearoff_request_t req = {
+        .uid = data + ST25TB_TEAROFF_REQUEST_UID,
+        .block = data[ST25TB_TEAROFF_REQUEST_BLOCK],
+        .target = target,
+        .reset_check = mode == ST25TB_TEAROFF_MODE_RESET_CHECK,
+        .duration_ms = duration,
+        .adjustment_us = adj ? adj : ST25TB_TEAROFF_DEFAULT_ADJUSTMENT_US,
+        .timing = (fmt & ST25TB_TEAROFF_REQUEST_TIMING) != 0,
+        .progress = NULL,
+        .cancelled = NULL,
+        .service = NULL,
+    };
+    st25tb_tearoff_result_t r = st25tb_tearoff_execute(&req);
+    uint8_t out[ST25TB_TEAROFF_RESULT_BYTES];
+    memset(out, 0, sizeof(out));
+    out[ST25TB_TEAROFF_RESULT_OUTCOME] = (uint8_t)r.outcome;
+    out[ST25TB_TEAROFF_RESULT_VALID] = r.valid ? 1u : 0u;
+    out[ST25TB_TEAROFF_RESULT_CLEANUP] = 1u;
+    out[ST25TB_TEAROFF_RESULT_FLAGS] =
+        (r.initial_valid ? ST25TB_TEAROFF_RESULT_INITIAL_VALID : 0) |
+        (req.timing ? ST25TB_TEAROFF_RESULT_HAS_TIMING : 0);
+    for (unsigned i = 0; i < 4; i++) {
+        out[ST25TB_TEAROFF_RESULT_VALUE + i] = (uint8_t)(r.value >> (8 * i));
+        out[ST25TB_TEAROFF_RESULT_INITIAL_VALUE + i] = (uint8_t)(r.initial_value >> (8 * i));
+        out[ST25TB_TEAROFF_RESULT_REQUEST_TO_OFF + i] = (uint8_t)(r.request_to_off_cycles >> (8 * i));
+        out[ST25TB_TEAROFF_RESULT_OFF_TO_ON + i] = (uint8_t)(r.off_to_on_cycles >> (8 * i));
+    }
+    out[ST25TB_TEAROFF_RESULT_READ_STAGE] = r.read_stage;
+    out[ST25TB_TEAROFF_RESULT_READ_ATTEMPTS] = r.read_attempts;
+    out[ST25TB_TEAROFF_RESULT_READ_STATUS] = (uint8_t)r.read_status;
+    out[ST25TB_TEAROFF_RESULT_READ_STATUS + 1] = (uint8_t)(r.read_status >> 8);
+    return data_frame_make(cmd, STATUS_HF_TAG_OK, ST25TB_TEAROFF_RESULT_BYTES, out);
 }
 #endif
 static data_frame_tx_t *cmd_processor_hf14b_cts_dump(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
@@ -6132,6 +6196,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_ST25TB_SCAN,                  before_reader_run,           cmd_processor_st25tb_scan,                   NULL                   },
 #if CONFIG_ENABLE_ST25TB_BLOCK
     {    DATA_CMD_ST25TB_WRITE_BLOCK,           before_reader_run,           cmd_processor_st25tb_write,                  NULL                   },
+#endif
+#if CONFIG_ENABLE_ST25TB_TEAROFF
+    {    DATA_CMD_ST25TB_TEAROFF,               before_reader_run,           cmd_processor_st25tb_tearoff,                NULL                   },
 #endif
     {    DATA_CMD_HF14B_CTS_DUMP,               before_reader_run,           cmd_processor_hf14b_cts_dump,                NULL                   },
     {    DATA_CMD_HF14B_4_READER_APDU,          before_reader_run,           cmd_processor_hf14b_4_reader_apdu,           NULL                   },

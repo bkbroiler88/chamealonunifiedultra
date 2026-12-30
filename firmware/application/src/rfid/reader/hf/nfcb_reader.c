@@ -533,6 +533,84 @@ const uint8_t *nfcv_iq_samples(void) {
 }
 #endif /* CONFIG_ENABLE_HF15 */
 
+#if CONFIG_ENABLE_ST25TB_TEAROFF
+/* --- ST25TB counter tear-off: cycle-precise carrier cut during a WRITE ---
+ * Same separate-timeslot idiom as nfcv_xfer_window/ring_xfer_window above: a new
+ * routine reusing this file's nfcb_tx()/symbol()/write_register(); xfer_window and
+ * the proven read path are untouched. nfcb_tx() TXes the WRITE command, then after
+ * delay_us -- measured on DWT->CYCCNT, the very cycle counter symbol() clocks TX to
+ * -- the carrier is dropped (TxControlReg = FIELD_OFF) mid-Tw so the tag's EEPROM
+ * write is interrupted and the counter cell lands on an intermediate value. */
+#define NFCB_CYCLES_PER_US 64u   /* 64 MHz core, as DWT counts (see st25tb_tearoff.c) */
+
+static struct {
+    const uint8_t *frame;        /* command + CRC-B */
+    size_t length;
+    uint32_t delay_us;           /* end-of-TX -> field cut */
+    uint32_t req_to_off_cycles;  /* command start -> field cut */
+    uint32_t off_at_cyccnt;      /* DWT at the FIELD_OFF write */
+    bool ran;
+} tearoff_xfer;
+
+static void tearoff_xfer_window(void) {
+    if (!spi_ok) return;
+    uint32_t t_req = DWT->CYCCNT;
+    nfcb_tx(tearoff_xfer.frame, tearoff_xfer.length);   /* command TX (IRQs off inside) */
+    uint32_t target = DWT->CYCCNT + tearoff_xfer.delay_us * NFCB_CYCLES_PER_US;
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();                                    /* no preemption across the cut */
+    while ((int32_t)(DWT->CYCCNT - target) < 0) {
+    }
+    write_register(TxControlReg, RC522_FIELD_OFF);
+    uint32_t off = DWT->CYCCNT;
+    __set_PRIMASK(mask);
+    tearoff_xfer.off_at_cyccnt = off;
+    tearoff_xfer.req_to_off_cycles = off - t_req;
+    g_is_reader_antenna_on = false;
+    tearoff_xfer.ran = true;
+}
+
+/* TX an ST25TB WRITE (cmd without CRC; CRC-B appended here) and cut the carrier
+ * delay_us into the tag's write window. Leaves the field OFF -- recover with
+ * nfcb_tearoff_field_on(). Returns false if the timeslot never ran / SPI dropped. */
+bool nfcb_tearoff_write(const uint8_t *cmd, size_t cmd_len, uint32_t delay_us,
+                        uint32_t *req_to_off_cycles) {
+    static uint8_t frame[NFCB_PCD_FRAME_BYTES];
+    if (cmd_len + 2u > sizeof(frame)) return false;
+    memcpy(frame, cmd, cmd_len);
+    uint16_t crc = nfcb_crc_b(frame, cmd_len);
+    frame[cmd_len] = (uint8_t)crc;
+    frame[cmd_len + 1] = (uint8_t)(crc >> 8);
+    tearoff_xfer.frame = frame;
+    tearoff_xfer.length = cmd_len + 2u;
+    tearoff_xfer.delay_us = delay_us;
+    tearoff_xfer.ran = false;
+    request_timeslot(15000u, tearoff_xfer_window);
+    if (!tearoff_xfer.ran) return false;
+    if (req_to_off_cycles) *req_to_off_cycles = tearoff_xfer.req_to_off_cycles;
+    return spi_ok;
+}
+
+/* Bring the carrier back up after a tear-off cut; reports how long it was off. */
+void nfcb_tearoff_field_on(uint32_t *off_to_on_cycles) {
+    uint32_t t = DWT->CYCCNT;
+    write_register(TxControlReg, RC522_FIELD_ON);
+    g_is_reader_antenna_on = true;
+    bsp_delay_ms(NFCB_FIELD_SETTLE_MS);
+    if (off_to_on_cycles) *off_to_on_cycles = t - tearoff_xfer.off_at_cyccnt;
+}
+
+/* Drop the carrier (used to power-cycle the tag between stable-read passes). */
+void nfcb_tearoff_field_off(void) {
+    write_register(TxControlReg, RC522_FIELD_OFF);
+    tearoff_xfer.off_at_cyccnt = DWT->CYCCNT;
+    g_is_reader_antenna_on = false;
+}
+
+/* True while the carrier is up (so the tear-off loop can tell a cut from a drop). */
+bool nfcb_field_is_on(void) { return g_is_reader_antenna_on; }
+#endif /* CONFIG_ENABLE_ST25TB_TEAROFF */
+
 #if NFCB_DEBUG
 static void pcd_capture_probe(unsigned iq_samples, size_t expected_bytes, bool ok, bool crc_error) {
     /* Peak-to-peak I/Q: a tag reply shows as a swing well above idle noise. */
