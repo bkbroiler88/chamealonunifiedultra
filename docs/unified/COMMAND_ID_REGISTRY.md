@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-31T19:43:20Z`
+- Generated: `2026-12-31T22:30:19Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **288** · cuu commands: **198** · registry entries: **305**
+- nieldk commands: **289** · cuu commands: **198** · registry entries: **305**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -172,7 +172,7 @@ renumbered (table below).
 | 2034 | `DATA_CMD_MF1_TRAILER_SET` | cuu | ported | mf1_autopwn |  |
 | 2035 | `DATA_CMD_DESFIRE_READER` | cuu | planned | desfire_cuu |  |
 | 2036 | `DATA_CMD_HF14A_SNIFF_LIVE` | cuu | planned | nfc_sniff |  |
-| 2037 | `DATA_CMD_HF15_SNIFF_LIVE` | cuu | planned | hf15 |  |
+| 2037 | `DATA_CMD_HF15_SNIFF_LIVE` | cuu | ported | hf15 | STAGED/INCOMPLETE: cuu chain lifted + wired behind ENABLE_HF_SNIFF_LIVE but does NOT build -- blocked on reconciling the ~48KB NFC-V capture workspace (cuu's rf_workspace shared-RAM union) against nieldk's buffers. HW-gated sub-project. |
 | 2038 | `DATA_CMD_MF1_BLOCK0_SET` | cuu | ported | mf1_autopwn |  |
 | 2039 | `DATA_CMD_MF1_MAINTENANCE` | cuu | ported | mf1_autopwn |  |
 | 2040 | `DATA_CMD_MF1_INSPECT` | cuu | ported | mf1_autopwn |  |

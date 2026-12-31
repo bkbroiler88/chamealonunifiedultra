@@ -79,6 +79,7 @@ PORTED_FROM_CUU = {
     "MF1_BATCH",         # reimplemented NATIVELY at cuu id 2042 (no classic_batch.c / nfca_session / mux)
     "SLIX_PRIVACY_SCAN", # cuu hf_reader.c unlock-then-inventory, native thin handler at cuu id 2312
     "HF15_GET_IMAGE","HF15_SET_IMAGE",  # cuu nfc_15.c nfc_tag_15_image_command, cuu ids 4300/4301
+    "HF15_SNIFF_LIVE",   # cuu hf_sniff.c/nfcv_sniff.c/rc522_raw.c live NFC-V sniff, cuu id 2037
 }
 
 # cuu commands NOT ported: a nieldk-canonical equivalent already exists.
@@ -126,6 +127,7 @@ NOTES = {
     "ST25TB_GET_SLOT_IMAGE":"see ST25TB_SET_SLOT_IMAGE: superseded by nieldk 4053/4054.",
     "GET_LONG_PRESS_THRESHOLD":"RRG original 1041; nieldk leaves 1041 RESERVED (not implemented). cuu kept it. Not a port target.",
     "SET_LONG_PRESS_THRESHOLD":"RRG original 1042; nieldk leaves 1042 RESERVED. cuu kept it. Not a port target.",
+    "HF15_SNIFF_LIVE":"STAGED/INCOMPLETE: cuu chain lifted + wired behind ENABLE_HF_SNIFF_LIVE but does NOT build -- blocked on reconciling the ~48KB NFC-V capture workspace (cuu's rf_workspace shared-RAM union) against nieldk's buffers. HW-gated sub-project.",
 }
 
 # cuu image commands we do NOT adopt (nieldk canonical exists)

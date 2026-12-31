@@ -139,6 +139,7 @@ class Command(enum.IntEnum):
     SLIX_PRIVACY_SCAN = 2312     # test a 4-byte SLIX privacy password; unlock->inventory on success (cuu)
     HF15_GET_IMAGE = 4300        # read the active NFC-V slot's emulation image (cuu)
     HF15_SET_IMAGE = 4301        # load an NFC-V slot emulation image at runtime (cuu)
+    HF15_SNIFF_LIVE = 2037       # live NFC-V sniffing (cuu rc522_raw stack; behind CONFIG_ENABLE_HF_SNIFF_LIVE)
     ST25TB_WRITE_BLOCK = 2311    # ST25TB/SRIX guarded single-block write (cuu; behind CONFIG_ENABLE_ST25TB_BLOCK)
     ST25TB_TEAROFF = 2310        # ST25TB/SRIX counter tear-off attack (cuu; behind CONFIG_ENABLE_ST25TB_TEAROFF)
     ICLASS_READ_CSN = 2315       # iCLASS/Picopass CSN read (unified; behind CONFIG_ENABLE_ICLASS)

@@ -51,6 +51,9 @@
 #include "hf_radio.h"
 #include "nfc_15.h"
 #endif
+#if CONFIG_ENABLE_HF_SNIFF_LIVE
+#include "hf_sniff.h"
+#endif
 #if CONFIG_ENABLE_ICLASS
 #include "iclass_reader.h"
 #include "iclass_wiegand.h"
@@ -1654,6 +1657,21 @@ static data_frame_tx_t *cmd_processor_nfcv_image(uint16_t cmd, uint16_t status, 
     uint16_t result_length = 0;
     status = nfc_tag_15_image_command(cmd == DATA_CMD_HF15_SET_IMAGE, length, data, image, &result_length);
     return data_frame_make(cmd, status, result_length, image);
+}
+#endif
+
+#if CONFIG_ENABLE_HF_SNIFF_LIVE
+// HF15_SNIFF_LIVE: stateful background NFC-V sniff. data[0]==0 starts a capture
+// (data[1]=gain 0-7); subsequent polls drain a batch of decoded frames; any other
+// command tears it down via hf_sniff_stop() (hooked in the main dispatcher).
+// Ported from cuu app_cmd.c cmd_processor_hf_sniff_live -> hf_sniff_command. Only
+// the NFC-V (vicinity) path is wired here, so type_v is always true.
+static data_frame_tx_t *cmd_processor_hf_sniff_live(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    (void)status;
+    uint8_t output[HF_SNIFF_BATCH_BYTES];
+    uint16_t size = 0;
+    uint16_t result = hf_sniff_command(true, length, data, output, &size);
+    return data_frame_make(cmd, result, size, output);
 }
 #endif
 
@@ -6282,6 +6300,9 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_HF15_GET_IMAGE,               NULL,                        cmd_processor_nfcv_image,                    NULL                   },
     {    DATA_CMD_HF15_SET_IMAGE,               NULL,                        cmd_processor_nfcv_image,                    NULL                   },
 #endif
+#if CONFIG_ENABLE_HF_SNIFF_LIVE
+    {    DATA_CMD_HF15_SNIFF_LIVE,              NULL,                        cmd_processor_hf_sniff_live,                 NULL                   },
+#endif
 #if CONFIG_ENABLE_ICLASS
     {    DATA_CMD_ICLASS_READ_CSN,              NULL,                        cmd_processor_iclass_read_csn,               NULL                   },
     {    DATA_CMD_ICLASS_AUTH_READ,             NULL,                        cmd_processor_iclass_auth_read,              NULL                   },
@@ -6535,6 +6556,10 @@ void on_data_frame_received(uint16_t cmd, uint16_t status, uint16_t length, uint
 #if defined(PROJECT_CHAMELEON_ULTRA) && CONFIG_ENABLE_HF14B_SCAN
     /* Any other command ends the secure messaging session. */
     if (cmd != DATA_CMD_HF14B_4_EMRTD_SM) nfcb_sm_stop();
+#endif
+#if CONFIG_ENABLE_HF_SNIFF_LIVE
+    /* Any command other than the live sniff itself tears down a running capture. */
+    if (cmd != DATA_CMD_HF15_SNIFF_LIVE) hf_sniff_stop();
 #endif
     for (int i = 0; i < ARRAY_SIZE(m_data_cmd_map); i++) {
         if (m_data_cmd_map[i].cmd == cmd) {

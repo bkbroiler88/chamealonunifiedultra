@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-31T19:43:20Z",
+    "generated": "2026-12-31T22:30:19Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 288,
+      "nieldk": 289,
       "cuu": 198,
       "registry_total": 305
     }
@@ -946,6 +946,15 @@
       "status": "ported",
       "profile": "mf1_autopwn",
       "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_SNIFF_LIVE",
+      "id": 2037,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "hf15",
+      "notes": "STAGED/INCOMPLETE: cuu chain lifted + wired behind ENABLE_HF_SNIFF_LIVE but does NOT build -- blocked on reconciling the ~48KB NFC-V capture workspace (cuu's rf_workspace shared-RAM union) against nieldk's buffers. HW-gated sub-project."
     },
     {
       "symbol": "DATA_CMD_MF1_BLOCK0_SET",
@@ -2734,15 +2743,6 @@
       "origin": "cuu",
       "status": "planned",
       "profile": "nfc_sniff",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_SNIFF_LIVE",
-      "id": 2037,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
       "notes": ""
     },
     {

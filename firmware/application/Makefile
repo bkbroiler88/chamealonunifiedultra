@@ -91,6 +91,7 @@ ENABLE_ICLASS              ?= 0   # disabled by default (iCLASS/Picopass reader;
 ENABLE_ST25TB_EMULATE      ?= 0   # disabled by default (ST25TB tag emulation port; ~12KB flash)
 ENABLE_ST25TB_BLOCK        ?= 0   # disabled by default (ST25TB/SRIX single-block reader WRITE; safe EEPROM blocks only, counter/OTP/system + tear-off separate; rides the ST25TB read path -> requires ENABLE_HF14B_SCAN=1)
 ENABLE_ST25TB_TEAROFF      ?= 0   # disabled by default (ST25TB/SRIX counter tear-off attack; cycle-precise carrier cut during a WRITE in a radio timeslot; requires ENABLE_HF14B_SCAN=1)
+ENABLE_HF_SNIFF_LIVE       ?= 0   # disabled by default (live NFC-V sniffing; lifts cuu's rc522_raw/rc522_tx raw-radio capture stack + NFCT/PPI silent RX; self-contained gated path -> requires ENABLE_HF15=1)
 ST25TB_REPAIR              ?= 0   # CRC repair of damaged reader requests; +~10KB flash
                                   # REAL ULTRA HARDWARE ONLY. The field-presence poll in nfc_st25tb_radio.c
                                   # toggles HF_ANT_SEL roughly every 15ms while idle (every 200ms once a
@@ -120,6 +121,7 @@ CFLAGS += -DCONFIG_ENABLE_ICLASS=$(ENABLE_ICLASS)
 CFLAGS += -DCONFIG_ENABLE_ST25TB_EMULATE=$(ENABLE_ST25TB_EMULATE)
 CFLAGS += -DCONFIG_ENABLE_ST25TB_BLOCK=$(ENABLE_ST25TB_BLOCK)
 CFLAGS += -DCONFIG_ENABLE_ST25TB_TEAROFF=$(ENABLE_ST25TB_TEAROFF)
+CFLAGS += -DCONFIG_ENABLE_HF_SNIFF_LIVE=$(ENABLE_HF_SNIFF_LIVE)
 CFLAGS += -DCONFIG_ST25TB_REPAIR=$(ST25TB_REPAIR)
 CFLAGS += -DCONFIG_STANDALONE_U2F=$(STANDALONE_U2F)
 CFLAGS += -DCONFIG_STANDALONE_USB_NET=$(STANDALONE_USB_NET)
@@ -679,6 +681,21 @@ ifeq ($(strip $(ENABLE_ST25TB_TEAROFF)),1)
     $(error ENABLE_ST25TB_TEAROFF=1 requires ENABLE_HF14B_SCAN=1 -- it rides the ST25TB read path)
   endif
   SRC_FILES += $(PROJ_DIR)/rfid/reader/hf/st25tb_tearoff.c
+endif
+# Live NFC-V sniffing -- STAGED / INCOMPLETE, do not enable. The full cuu chain is
+# lifted into the tree (rc522_raw.c rc522_tx.c rf_workspace.c sniff_decode.c
+# nfcv_sniff.c hf_sniff.c) and wired behind CONFIG_ENABLE_HF_SNIFF_LIVE (handler,
+# dispatch, main-loop poll, dispatcher stop-hook -- all inert while the flag is 0).
+# It does NOT build yet: the NFC-V capture needs a ~48KB workspace that cuu fits by
+# unioning it with the LF-ADC + reader buffers in rf_workspace.c (idle during a
+# sniff). nieldk has no such union and only ~38KB free in a sniff build, and
+# rf_workspace.c's hf_iq_prepare(bool)/integrals also collide with nieldk's own
+# hf_iq_prepare(void)/hf_iq_prepare_nfcv(). Finishing it = reconciling that ~48KB
+# workspace onto nieldk's provably-idle buffers (a RAM overlay) and HW-validating it
+# never aliases a live buffer. When done: add the six .c files above to SRC_FILES
+# (with a reconciled rf_workspace) and remove this guard.
+ifeq ($(strip $(ENABLE_HF_SNIFF_LIVE)),1)
+  $(error ENABLE_HF_SNIFF_LIVE is STAGED but INCOMPLETE -- blocked on the ~48KB NFC-V sniff RAM-union reconciliation (see the comment above this guard). Do not enable until that overlay is done and HW-validated.)
 endif
 # ST25TB emulation shares only the ISO15693 CRC (now inlined), not the 14B
 # reader, so it builds independently of ENABLE_HF14B_SCAN.

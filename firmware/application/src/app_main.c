@@ -44,6 +44,9 @@ NRF_LOG_MODULE_REGISTER();
 #if CONFIG_ENABLE_HF15
 #include "nfc_15.h"
 #endif
+#if CONFIG_ENABLE_HF_SNIFF_LIVE
+#include "rfid/reader/hf/hf_sniff.h"
+#endif
 #if CONFIG_ENABLE_ST25TB_EMULATE
 #include "nfc_st25tb.h"
 #endif
@@ -1365,6 +1368,9 @@ int main(void) {
 #endif
 #if CONFIG_ENABLE_HF15
         nfc_tag_15_poll();  // NFC-V emulation field servicing (no-op unless an NFC-V slot is sensing)
+#endif
+#if CONFIG_ENABLE_HF_SNIFF_LIVE
+        hf_sniff_poll();  // live NFC-V sniff capture servicing (no-op unless a sniff is active)
 #endif
         // Standalone subsystem tick (cheap; framework throttles internally)
         app_standalone_tick(app_timer_cnt_get());

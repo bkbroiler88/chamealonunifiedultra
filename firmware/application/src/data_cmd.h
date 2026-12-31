@@ -183,6 +183,7 @@
 #define DATA_CMD_HF15_RAW                         (2314)  /* batch of raw ISO15693 frames over one field (cuu) */
 #define DATA_CMD_HF15_GET_IMAGE                   (4300)  /* read the active NFC-V slot's emulation image (cuu) */
 #define DATA_CMD_HF15_SET_IMAGE                   (4301)  /* load an NFC-V slot emulation image at runtime (cuu) */
+#define DATA_CMD_HF15_SNIFF_LIVE                  (2037)  /* live NFC-V sniffing (cuu rc522_raw/rc522_tx stack); behind CONFIG_ENABLE_HF_SNIFF_LIVE */
 
 // --- iCLASS / Picopass reader (unified-new; behind CONFIG_ENABLE_ICLASS, requires ENABLE_HF15 transport) ---
 #define DATA_CMD_ICLASS_READ_CSN                  (2315)  /* ACTALL->IDENTIFY->SELECT->READ blk0 -> 8-byte CSN (unified) */
