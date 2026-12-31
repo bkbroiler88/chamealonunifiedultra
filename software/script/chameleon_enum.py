@@ -136,6 +136,7 @@ class Command(enum.IntEnum):
     HF15_DUMP = 2308             # ISO15693 full dump (deferred increment)
     HF15_SECURITY = 2309         # ISO15693 block security status
     HF15_RAW = 2314              # batch of raw ISO15693 frames over one field
+    SLIX_PRIVACY_SCAN = 2312     # test a 4-byte SLIX privacy password; unlock->inventory on success (cuu)
     ST25TB_WRITE_BLOCK = 2311    # ST25TB/SRIX guarded single-block write (cuu; behind CONFIG_ENABLE_ST25TB_BLOCK)
     ST25TB_TEAROFF = 2310        # ST25TB/SRIX counter tear-off attack (cuu; behind CONFIG_ENABLE_ST25TB_TEAROFF)
     ICLASS_READ_CSN = 2315       # iCLASS/Picopass CSN read (unified; behind CONFIG_ENABLE_ICLASS)

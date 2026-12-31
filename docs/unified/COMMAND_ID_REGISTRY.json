@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-30T16:30:42Z",
+    "generated": "2026-12-31T18:50:21Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 285,
+      "nieldk": 286,
       "cuu": 198,
       "registry_total": 305
     }
@@ -1164,6 +1164,15 @@
       "origin": "cuu",
       "status": "ported",
       "profile": "st25tb_full",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_SLIX_PRIVACY_SCAN",
+      "id": 2312,
+      "range": "hf_reader",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "hf15",
       "notes": ""
     },
     {
@@ -2725,15 +2734,6 @@
       "origin": "cuu",
       "status": "planned",
       "profile": "mf1_autopwn",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_SLIX_PRIVACY_SCAN",
-      "id": 2312,
-      "range": "hf_reader",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
       "notes": ""
     },
     {

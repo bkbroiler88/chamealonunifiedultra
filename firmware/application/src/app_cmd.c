@@ -1614,6 +1614,34 @@ static data_frame_tx_t *cmd_processor_hf15_unlock(uint16_t cmd, uint16_t status,
     hf_radio_close();
     return data_frame_make(cmd, status, 0, NULL);
 }
+
+// SLIX_PRIVACY_SCAN: test one 4-byte candidate password against a SLIX in
+// privacy mode. A SLIX in privacy mode stays silent to inventory; if the
+// password unlocks it the tag answers, so on success we run an inventory and
+// return its UID. The host drives the brute loop (one candidate per call).
+// Ported from cuu hf_reader.c's unlock-then-inventory path; reuses the already-
+// ported nfcv_unlock_privacy + nfcv_reader_command (HF15_INVENTORY).
+static data_frame_tx_t *cmd_processor_slix_privacy_scan(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (get_device_mode() != DEVICE_MODE_READER) {
+        return data_frame_make(cmd, STATUS_DEVICE_MODE_ERROR, 0, NULL);
+    }
+    if (length < 4) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    if (!hf_radio_open()) {
+        hf_radio_close();
+        return data_frame_make(cmd, STATUS_HF_ERR_STAT, 0, NULL);
+    }
+    uint8_t output[416];
+    uint16_t size = 0;
+    status = nfcv_unlock_privacy(data);
+    if (status == STATUS_HF_TAG_OK) {
+        uint8_t inventory[1] = {0};
+        status = nfcv_reader_command(DATA_CMD_HF15_INVENTORY, inventory, output, &size);
+    }
+    hf_radio_close();
+    return data_frame_make(cmd, status, size, output);
+}
 #endif
 
 #if CONFIG_ENABLE_ICLASS
@@ -6237,6 +6265,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_HF15_SECURITY,                NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_DUMP,                    NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_RAW,                     NULL,                        cmd_processor_hf15_raw,                      NULL                   },
+    {    DATA_CMD_SLIX_PRIVACY_SCAN,            NULL,                        cmd_processor_slix_privacy_scan,             NULL                   },
 #endif
 #if CONFIG_ENABLE_ICLASS
     {    DATA_CMD_ICLASS_READ_CSN,              NULL,                        cmd_processor_iclass_read_csn,               NULL                   },

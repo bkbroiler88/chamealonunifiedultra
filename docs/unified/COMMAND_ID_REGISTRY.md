@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-30T16:30:42Z`
+- Generated: `2026-12-31T18:50:21Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **285** · cuu commands: **198** · registry entries: **305**
+- nieldk commands: **286** · cuu commands: **198** · registry entries: **305**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -201,7 +201,7 @@ renumbered (table below).
 | 2309 | `DATA_CMD_HF15_SECURITY` | trunk | active | hf15 |  |
 | 2310 | `DATA_CMD_ST25TB_TEAROFF` | cuu | ported | st25tb_full |  |
 | 2311 | `DATA_CMD_ST25TB_WRITE_BLOCK` | cuu | ported | st25tb_full |  |
-| 2312 | `DATA_CMD_SLIX_PRIVACY_SCAN` | cuu | planned | hf15 |  |
+| 2312 | `DATA_CMD_SLIX_PRIVACY_SCAN` | cuu | ported | hf15 |  |
 | 2314 | `DATA_CMD_HF15_RAW` | trunk | active | hf15 |  |
 | 2315 | `DATA_CMD_ICLASS_READ_CSN` | nieldk | active | iclass |  |
 | 2316 | `DATA_CMD_ICLASS_AUTH_READ` | nieldk | active | iclass |  |

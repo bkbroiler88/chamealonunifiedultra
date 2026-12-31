@@ -179,6 +179,7 @@
 #define DATA_CMD_HF15_UNLOCK_PRIVACY              (2304)  /* SLIX/SLIX-L privacy unlock with 4-byte password (cuu) */
 #define DATA_CMD_HF15_DUMP                        (2308)  /* full block dump (cuu; deferred increment) */
 #define DATA_CMD_HF15_SECURITY                    (2309)  /* GET MULTIPLE BLOCK SECURITY STATUS (cuu) */
+#define DATA_CMD_SLIX_PRIVACY_SCAN                (2312)  /* test a 4-byte SLIX privacy password; unlock->inventory on success (cuu) */
 #define DATA_CMD_HF15_RAW                         (2314)  /* batch of raw ISO15693 frames over one field (cuu) */
 
 // --- iCLASS / Picopass reader (unified-new; behind CONFIG_ENABLE_ICLASS, requires ENABLE_HF15 transport) ---
