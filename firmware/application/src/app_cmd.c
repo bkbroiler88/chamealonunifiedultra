@@ -49,6 +49,7 @@
 #if CONFIG_ENABLE_HF15
 #include "nfcv_reader.h"
 #include "hf_radio.h"
+#include "nfc_15.h"
 #endif
 #if CONFIG_ENABLE_ICLASS
 #include "iclass_reader.h"
@@ -1641,6 +1642,18 @@ static data_frame_tx_t *cmd_processor_slix_privacy_scan(uint16_t cmd, uint16_t s
     }
     hf_radio_close();
     return data_frame_make(cmd, status, size, output);
+}
+
+// HF15_GET_IMAGE / HF15_SET_IMAGE: read or load the active NFC-V slot's
+// emulation image at runtime (the NFC-V analogue of nieldk's 14A/ST25TB slot
+// image). SET validates the image + geometry and won't swap while a reader
+// field is up (STATUS_BUSY); GET serialises the live session. Ported from cuu
+// app_cmd.c cmd_processor_nfcv_image -> nfc_tag_15_image_command.
+static data_frame_tx_t *cmd_processor_nfcv_image(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t image[NFCV_IMAGE_MAX_SIZE];
+    uint16_t result_length = 0;
+    status = nfc_tag_15_image_command(cmd == DATA_CMD_HF15_SET_IMAGE, length, data, image, &result_length);
+    return data_frame_make(cmd, status, result_length, image);
 }
 #endif
 
@@ -6266,6 +6279,8 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_HF15_DUMP,                    NULL,                        cmd_processor_hf15,                          NULL                   },
     {    DATA_CMD_HF15_RAW,                     NULL,                        cmd_processor_hf15_raw,                      NULL                   },
     {    DATA_CMD_SLIX_PRIVACY_SCAN,            NULL,                        cmd_processor_slix_privacy_scan,             NULL                   },
+    {    DATA_CMD_HF15_GET_IMAGE,               NULL,                        cmd_processor_nfcv_image,                    NULL                   },
+    {    DATA_CMD_HF15_SET_IMAGE,               NULL,                        cmd_processor_nfcv_image,                    NULL                   },
 #endif
 #if CONFIG_ENABLE_ICLASS
     {    DATA_CMD_ICLASS_READ_CSN,              NULL,                        cmd_processor_iclass_read_csn,               NULL                   },

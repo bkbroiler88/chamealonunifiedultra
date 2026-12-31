@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated": "2026-12-31T18:50:21Z",
+    "generated": "2026-12-31T19:43:20Z",
     "authoritative_source": "nieldk/ChameleonUltra data_cmd.h (trunk)",
     "note": "nieldk IDs are canonical; cuu commands renumbered into free nieldk space where they collided.",
     "counts": {
-      "nieldk": 286,
+      "nieldk": 288,
       "cuu": 198,
       "registry_total": 305
     }
@@ -2130,6 +2130,24 @@
       "notes": ""
     },
     {
+      "symbol": "DATA_CMD_HF15_GET_IMAGE",
+      "id": 4300,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
+      "symbol": "DATA_CMD_HF15_SET_IMAGE",
+      "id": 4301,
+      "range": "hf_emulator",
+      "origin": "cuu",
+      "status": "ported",
+      "profile": "hf15",
+      "notes": ""
+    },
+    {
       "symbol": "DATA_CMD_EM410X_SET_EMU_ID",
       "id": 5000,
       "range": "lf_emulator",
@@ -2745,24 +2763,6 @@
       "profile": "lf_interactive",
       "notes": "",
       "renumbered_from": 3033
-    },
-    {
-      "symbol": "DATA_CMD_HF15_GET_IMAGE",
-      "id": 4300,
-      "range": "hf_emulator",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
-    },
-    {
-      "symbol": "DATA_CMD_HF15_SET_IMAGE",
-      "id": 4301,
-      "range": "hf_emulator",
-      "origin": "cuu",
-      "status": "planned",
-      "profile": "hf15",
-      "notes": ""
     },
     {
       "symbol": "DATA_CMD_ST25TB_GET_SLOT_IMAGE",

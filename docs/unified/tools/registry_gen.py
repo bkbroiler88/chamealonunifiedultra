@@ -78,6 +78,7 @@ PORTED_FROM_CUU = {
     "NFCA_WRITE_USER_UNIT",  # cuu nfca_commands.c carve, renumbered 2030 -> 2049
     "MF1_BATCH",         # reimplemented NATIVELY at cuu id 2042 (no classic_batch.c / nfca_session / mux)
     "SLIX_PRIVACY_SCAN", # cuu hf_reader.c unlock-then-inventory, native thin handler at cuu id 2312
+    "HF15_GET_IMAGE","HF15_SET_IMAGE",  # cuu nfc_15.c nfc_tag_15_image_command, cuu ids 4300/4301
 }
 
 # cuu commands NOT ported: a nieldk-canonical equivalent already exists.

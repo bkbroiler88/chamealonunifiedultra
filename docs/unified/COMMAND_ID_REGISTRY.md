@@ -4,9 +4,9 @@
 > `python -I docs/unified/tools/registry_gen.py` (see that script's header).
 > The machine-readable source of truth is `COMMAND_ID_REGISTRY.json`.
 
-- Generated: `2026-12-31T18:50:21Z`
+- Generated: `2026-12-31T19:43:20Z`
 - Authoritative source: nieldk/ChameleonUltra data_cmd.h (trunk)
-- nieldk commands: **286** · cuu commands: **198** · registry entries: **305**
+- nieldk commands: **288** · cuu commands: **198** · registry entries: **305**
 
 nieldk's numbering is authoritative. cuu commands are folded into free nieldk
 ID space; where a cuu ID collided with a *different* nieldk command it was
@@ -319,8 +319,8 @@ renumbered (table below).
 | 4054 | `DATA_CMD_ST25TB_GET_EMU_DATA` | nieldk | active | base |  |
 | 4055 | `DATA_CMD_ST25TA_GET_INFO` | nieldk | active | base |  |
 | 4056 | `DATA_CMD_ST25TA_READ_NDEF` | nieldk | active | base |  |
-| 4300 | `DATA_CMD_HF15_GET_IMAGE` | cuu | planned | hf15 |  |
-| 4301 | `DATA_CMD_HF15_SET_IMAGE` | cuu | planned | hf15 |  |
+| 4300 | `DATA_CMD_HF15_GET_IMAGE` | cuu | ported | hf15 |  |
+| 4301 | `DATA_CMD_HF15_SET_IMAGE` | cuu | ported | hf15 |  |
 | 4310 | `DATA_CMD_ST25TB_GET_SLOT_IMAGE` | cuu | superseded | base | see ST25TB_SET_SLOT_IMAGE: superseded by nieldk 4053/4054. |
 | 4311 | `DATA_CMD_ST25TB_SET_SLOT_IMAGE` | cuu | superseded | base | cuu 4310/4311 slot-image API; nieldk ST25TB_SET/GET_EMU_DATA 4053/4054 is the canonical emulation image -> cuu 4310/4311 NOT adopted. |
 | 4320 | `DATA_CMD_DESFIRE_GET_IMAGE` | cuu | planned | desfire_cuu |  |

@@ -10,5 +10,7 @@ bool nfc_tag_15_factory(uint8_t slot, tag_specific_type_t type);
 void nfc_tag_15_sense_switch(bool enable);
 void nfc_tag_15_poll(void);
 bool nfc_tag_15_active(void);
-/* nfc_tag_15_image_command (HF15_SET/GET_IMAGE) deferred -- see nfc_15.c. */
+/* HF15_SET/GET_IMAGE: write/read the active NFC-V slot's emulation image. */
+uint16_t nfc_tag_15_image_command(bool write, uint16_t length, const uint8_t *data,
+                                  uint8_t *output, uint16_t *output_length);
 #endif
