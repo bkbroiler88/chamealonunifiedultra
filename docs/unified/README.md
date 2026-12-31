@@ -85,6 +85,10 @@ Superseded: cuu `ST25TB_GET/SET_SLOT_IMAGE` (4310/4311) — nieldk's
 The whole HF/LF **card** stack fits live in one image — proven by the whole-stack
 build `ENABLE_HF15=1 ENABLE_ICLASS=1 ENABLE_ST25TB_EMULATE=1`: **text 570792 ·
 data 912 · bss 188032 → 571704 / 577536 B app region = ~5.8 KB free, links clean**.
+Adding the ST25TB RF-TX writers (`ENABLE_ST25TB_BLOCK=1 ENABLE_ST25TB_TEAROFF=1`)
+still fits: **text 575864 → 576776 / 577536 B = ~760 B free** — that is the flash
+ceiling, so any further card feature would need the shared-helper / SD-stream
+reclaim before it lands.
 What the flash ceiling forces off is **not** card features but the `STANDALONE_*`
 radio-attack suite (ESB/Logitech, Zigbee/802.15.4, mouse-inject, promiscuous-RX —
 a deliberate scope cut) and the ~21 KB embedded FLASHER self-updater (redundant on
@@ -114,6 +118,8 @@ conditional `SRC_FILES`. See the profile table in
 | iCLASS Wiegand (PACS) decode | **host-validated** behind `ENABLE_ICLASS`. `DATA_CMD_ICLASS_DECODE_WIEGAND=2317` — pure compute: block-7 → Wiegand bitstream (strip leading zeros to the sentinel `1`, drop it on known credential lengths) → in-tree `wiegand.c unpack()` (40+ HID formats, parity-checked). Ported from Proxmark `cmdhficlass.c iclass_decode_credentials()`. Host KAT recovers FC/CN for H10301/H10306/C1K35S/SIE36/H10304 + passes non-sentinel data through. +544 B flash / 0 RAM |
 | Picopass / iCLASS reader — FSK de-risk spike | **done (GO)** — see [`PICOPASS_FSK_DERISK.md`](PICOPASS_FSK_DERISK.md). The port plan's "new FSK demodulator is the blocker" premise was wrong: legacy iCLASS replies single-subcarrier fc/32 (SOF 0x1D/EOF 0xB8), already decoded by the HF15 `nfcv_reader_codec`, and the reader selects single vs dual(FSK) subcarrier via request flag bit 0. FSK is now a contingency port, not a blocker. Host-validated (no flash): CRC-16/ICLASS ported (poly 0x1021/init 0x4807, 3 independent impls agree, residue 0, `check("123456789")=0x5D04`) + single-subcarrier framing round-trip, `./spike` ALL PASS (`port-staging/picopass-fsk-spike/`, commit bb2a64bf). Reader port re-scoped to a command-layer+CRC+timing port on proven transport; Increment 1 (CSN read) is the first HW-gated step |
 | Entangled MF1 family | **MF1_BATCH (2042) only — reimplemented natively, HW-verified** (batched key-check / sector-read over one held RF field, on auth_key_use_522_hw + MF1_READ_SECTOR; no classic_batch.c / nfca_session / mux). +432 B flash / 0 RAM. HW test on the clone (df1469bb) vs the blue MFC-1K fob: mode-0 key-check reports per-entry KEY OK / AUTH FAIL and continues past a failed auth; mode-1 sector-read matches the per-command READ_SECTOR output byte-for-byte. The other three (DARKSIDE_STEP, COLLECT_OBSERVATIONS/_CANCELLABLE, CAPTURE_SESSION) are **NOT ported**: nieldk already has native one-shot DARKSIDE/NESTED/HARDNESTED/CHECK_KEYS attacks, so they would only add cuu's parallel session subsystem for duplicate capability |
+| ST25TB / SRIX `WRITE_BLOCK` | **ported, compile-only / HW-unverified** behind `ENABLE_ST25TB_BLOCK` (rides the ST25TB read path → requires `ENABLE_HF14B_SCAN`). `DATA_CMD_ST25TB_WRITE_BLOCK=2311` — guarded single-block WRITE, general EEPROM blocks only: verifies UID match + current==expected + no-ops if already equal, writes, waits Tw (~6 ms, field-on), reads back, returns `HF_TAG_OK` only when read-back==new. Reuses `nfcb_reader.c`'s `nfcb_pcd_exchange` (**no new RF primitive**). +624 B flash / 0 RAM when enabled; default build byte-identical. Widened cuu's ST25TB512-AT-only write gate to the UID family so SRIX4K qualifies. HW-GATE: a disposable SRIX4K (test plan below) |
+| ST25TB / SRIX counter tear-off | **ported, compile-only / HW-unverified** behind `ENABLE_ST25TB_TEAROFF`. `DATA_CMD_ST25TB_TEAROFF=2310` — cycle-precise carrier cut during an OTP count-down-counter WRITE to walk it to a target value. Search loop + `next_value` candidate generator are **verbatim from cuu** (`next_value` host-KAT 10/10); the RF primitive is a new **additive** separate-timeslot routine in `nfcb_reader.c` (`tearoff_xfer_window`: `nfcb_tx` → DWT-cycle delay with IRQs off → `TxControlReg` FIELD_OFF), the same idiom as the HF15 `nfcv_xfer_window` — `xfer_window` and the live NFC-B / HF15 / iCLASS paths are **untouched**. +4.4 KB flash / +112 B bss. **Full stack** (whole card stack `+ENABLE_ST25TB_BLOCK=1 ENABLE_ST25TB_TEAROFF=1`) links at **text 575864 · data 912 · bss 188144 → 576776 / 577536 B = ~760 B free** (at the flash ceiling); default build byte-identical. HW-GATE: a disposable SRIX4K — step-by-step in [`ST25TB_TEAROFF_TEST_PLAN.md`](ST25TB_TEAROFF_TEST_PLAN.md) (clone Ultra only; a Flipper serves as an independent read oracle) |
 
 ### Phase 0 — toolchain (resolved) + trunk build
 
@@ -176,7 +182,10 @@ explicit per-flash go-ahead.
 Takeaway for the merge: because cuu restructured subsystems, most cuu commands are
 best **re-implemented natively** on nieldk's primitives at the registry's canonical
 id, not lifted wholesale. The RF-TX work (ST25TB write/tear-off, HF15 reader glue)
-stays parked until the pipeline work is signed off.
+was parked until the pipeline work was signed off — it has **since landed**: the
+HF15 reader is HW-verified, and ST25TB `WRITE_BLOCK` + counter tear-off are now
+ported (compile-only / HW-unverified — see the Status rows and
+[`ST25TB_TEAROFF_TEST_PLAN.md`](ST25TB_TEAROFF_TEST_PLAN.md)).
 
 ### Hard rules
 
@@ -191,11 +200,12 @@ stays parked until the pipeline work is signed off.
 The HF/LF card stack is ported and fits in one image (table above). The frontier
 is now HW verification and the RF-TX / capture deltas:
 
-1. **HW verification pass** off a whole-stack DFU: gen1 magic-write batch
-   (`MAGIC_PROBE`/`UID_SET`/`BLOCK0_SET` — magic card now on hand), iCLASS
-   auth-read (legacy iCLASS card), HF15 write + SLIX unlock (writable NFC-V/SLIX
-   tag). Each behind an explicit per-flash go-ahead, on the clone Ultra only.
-2. **ST25TB tear-off / write** — the dedicated RF-TX sub-project (read + emulate
-   already landed).
-3. **Live HF14A/HF15 sniffing** + iCLASS emulation + Elite/SE key support.
-4. (Deferred) cuu's Rust CLI + web app — orthogonal to firmware capability.
+1. **HW verification pass** off a whole-stack DFU, each behind an explicit
+   per-flash go-ahead, on the clone Ultra only: gen1 magic-write batch
+   (`MAGIC_PROBE`/`UID_SET` **done 5/6** on a gen1 card; `BLOCK0_SET` still needs a
+   plain gen1a card), iCLASS auth-read (legacy iCLASS card), HF15 write + SLIX
+   unlock (writable NFC-V/SLIX tag), and **ST25TB `WRITE_BLOCK` + counter
+   tear-off** on a disposable SRIX4K — step-by-step in
+   [`ST25TB_TEAROFF_TEST_PLAN.md`](ST25TB_TEAROFF_TEST_PLAN.md).
+2. **Live HF14A/HF15 sniffing** + iCLASS emulation + Elite/SE key support.
+3. (Deferred) cuu's Rust CLI + web app — orthogonal to firmware capability.

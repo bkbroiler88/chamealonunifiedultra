@@ -14,6 +14,17 @@ Step-by-step verification of `ST25TB_WRITE_BLOCK` (2311) and `ST25TB_TEAROFF`
 Harness: [`software/script/smoke_st25tb_tearoff.py`](../../software/script/smoke_st25tb_tearoff.py).
 Run every command from `software/script/`.
 
+> **Flipper Zero as an independent oracle.** A Flipper reads the ST25TB family
+> (SRIX4K included) natively and shares **none** of this firmware's read/write
+> code, so use it to cross-check tag state at each RF step below. Its job is to
+> catch the failure where our own read-back merely agrees with our own write —
+> independent confirmation that a block or counter really changed (or really did
+> not). Use it as a **reader/verifier only, never as a second writer** (writing
+> individual ST25TB blocks is not a Flipper GUI function to rely on). On the
+> Flipper: `NFC` → `Read`; an ST25TB/SRIX4K is detected automatically; `Save` the
+> card to keep a reference snapshot. The Chameleon clone still does every write
+> and the tear-off itself — the Flipper cannot do those.
+
 ---
 
 ## Step 0 — prerequisites (no RF)
@@ -46,6 +57,12 @@ Run every command from `software/script/`.
 
 **Pass:** UID + all blocks read, CRC-valid, stable across two runs.
 
+> **Flipper cross-check.** Read the same tag on the Flipper (`NFC` → `Read`) and
+> `Save` it. Confirm the UID matches our `scan` byte-for-byte and record the
+> Flipper's reading of counter block `C`. This saved snapshot is the independent
+> ground truth for every later step — if it disagrees with our `scan` now, fix
+> that before going on.
+
 ---
 
 ## Step 2 — WRITE_BLOCK on a safe EEPROM block (reversible)
@@ -61,6 +78,12 @@ the original. Expect `[write] ... VERIFIED` and `[restore] ... -> <original>`.
 **Pass:** read-back equals `new`, then the block is restored to its original
 bytes (confirm with another `scan`). **Fail here → stop:** the write frame/Tw
 timing is wrong; do not proceed to the tear-off.
+
+> **Flipper cross-check.** To confirm the write physically landed (not just that
+> our read path echoes our write), read block `E` on the Flipper during the
+> write→restore window — e.g. run `write` once without trusting the auto-restore,
+> Flipper-read `E`, then re-run to restore. At minimum, after the restore,
+> Flipper-read `E` and confirm it equals the Step 1 original.
 
 ---
 
@@ -79,6 +102,11 @@ Expect `outcome=SUCCESS`, `value == initial == current_u32`, and a plausible
 **Pass:** `SUCCESS` and the counter is unchanged. This confirms the field control
 is sound before anything destructive. **Fail → stop:** the field cut/restore or
 re-select is broken; report the `outcome`/`read_status`.
+
+> **Flipper cross-check.** Flipper-read counter block `C` immediately before and
+> after this step. Both reads must equal the Step 1 value — this proves the field
+> power-cycle itself does not disturb the counter, independent of our firmware's
+> own re-read.
 
 ---
 
@@ -102,6 +130,13 @@ Interpret the 64-byte result:
 
 **Pass:** at least one `run` reaches `SUCCESS` with `value == target` on the
 counter block, verified by a follow-up `scan`.
+
+> **Flipper cross-check (the important one).** Our `run` reports its result using
+> the same read path under test, so confirm every claimed `SUCCESS` on the
+> Flipper: Flipper-read counter block `C` and check `value == target`
+> independently. A `run` that reports `SUCCESS` but the Flipper disagrees is the
+> single most valuable thing this cross-check can catch. Also Flipper-read `C`
+> before the run to pin the true starting value.
 
 ---
 
