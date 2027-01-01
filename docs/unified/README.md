@@ -210,5 +210,6 @@ is now HW verification and the RF-TX / capture deltas:
 2. **Finish `HF15_SNIFF_LIVE`** (staged, see the HF15 row): reconcile the ~48 KB
    NFC-V capture workspace against nieldk's idle buffers (a RAM overlay replacing
    cuu's `rf_workspace` union) and HW-validate it. Then **HF14A live sniffing** +
-   iCLASS emulation + Elite/SE key support.
+   **iCLASS emulation + reader-MAC capture for loclass** (scoped in
+   [`PICOPASS_EMULATION_PLAN.md`](PICOPASS_EMULATION_PLAN.md)) + Elite/SE key support.
 3. (Deferred) cuu's Rust CLI + web app — orthogonal to firmware capability.
